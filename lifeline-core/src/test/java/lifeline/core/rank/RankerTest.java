@@ -1,11 +1,13 @@
 package lifeline.core.rank;
 
+import lifeline.core.config.TieBreakStrategy;
 import lifeline.core.config.WeightProfile;
 import lifeline.core.domain.*;
 import lifeline.core.factor.Context;
 import lifeline.core.factor.FactorContribution;
 import lifeline.core.factor.ProximityFactor;
 import lifeline.core.factor.RarityFactor;
+import lifeline.core.factor.RarityMode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -294,5 +296,77 @@ class RankerTest {
 
         assertThat(match.explanation().topContributingFactor()).isEqualTo(ProximityFactor.NAME);
         assertThat(match.explanation().summary()).contains("Top factor: PROXIMITY");
+    }
+
+    @Test
+    @DisplayName("Tie-breaking: LEAST_RECENTLY_CONTACTED ranks never-contacted first, then earliest contact, then donor ID")
+    void leastRecentlyContactedTieBreaking() {
+        BloodRequest req = new BloodRequest(
+            "REQ-LRC",
+            BloodGroup.B_POS,
+            1,
+            Urgency.ROUTINE,
+            "Z1",
+            now,
+            now.plus(Duration.ofHours(24))
+        );
+
+        DonorSnapshot dNeverB = new DonorSnapshot("D-B", BloodGroup.B_POS, Sex.MALE, "Z1", LocalDate.of(2026, 1, 1), true, false, Optional.empty(), HistoryStats.empty());
+        DonorSnapshot dNeverA = new DonorSnapshot("D-A", BloodGroup.B_POS, Sex.MALE, "Z1", LocalDate.of(2026, 1, 1), true, false, Optional.empty(), HistoryStats.empty());
+        DonorSnapshot dOld = new DonorSnapshot("D-OLD", BloodGroup.B_POS, Sex.MALE, "Z1", LocalDate.of(2026, 1, 1), true, false, Optional.empty(), new HistoryStats(1, 0, 1, 0, now.minus(Duration.ofDays(10))));
+        DonorSnapshot dRecent = new DonorSnapshot("D-REC", BloodGroup.B_POS, Sex.MALE, "Z1", LocalDate.of(2026, 1, 1), true, false, Optional.empty(), new HistoryStats(1, 0, 1, 0, now.minus(Duration.ofDays(1))));
+
+        Context lrcCtx = new Context(
+            zoneMap,
+            Duration.ofHours(24),
+            now,
+            PopulationFrequencyTable.defaultIndianPopulation(),
+            10.0,
+            1.0,
+            2.0,
+            new WeightProfile(0.40, 0.60, 0.0),
+            Context.DEFAULT_ACTIVE_FACTORS,
+            TieBreakStrategy.LEAST_RECENTLY_CONTACTED,
+            RarityMode.LINEAR_COMPLEMENT
+        );
+
+        List<RankedMatch> matches = ranker.rank(List.of(dRecent, dNeverB, dOld, dNeverA), req, lrcCtx, 4);
+        assertThat(matches).extracting(RankedMatch::donorId)
+            .containsExactly("D-A", "D-B", "D-OLD", "D-REC");
+    }
+
+    @Test
+    @DisplayName("Rarity modes: EXACT_MATCH_ONLY penalizes equally; LOG_GRADIENT orders rarer groups strictly lower than common")
+    void rarityModesOrderCorrectly() {
+        BloodRequest req = new BloodRequest(
+            "REQ-RMODE",
+            BloodGroup.B_POS,
+            1,
+            Urgency.URGENT,
+            "Z1",
+            now,
+            now.plus(Duration.ofHours(6))
+        );
+
+        DonorSnapshot oPos = createDonor("D-OPOS", BloodGroup.O_POS, "Z1", null);
+        DonorSnapshot oNeg = createDonor("D-ONEG", BloodGroup.O_NEG, "Z1", null);
+
+        Context exactOnlyCtx = new Context(
+            zoneMap, Duration.ofHours(24), now, PopulationFrequencyTable.defaultIndianPopulation(),
+            10.0, 1.0, 2.0, new WeightProfile(0.65, 0.35, 0.0),
+            Context.DEFAULT_ACTIVE_FACTORS, TieBreakStrategy.DONOR_ID, RarityMode.EXACT_MATCH_ONLY
+        );
+        List<RankedMatch> exactMatches = ranker.rank(List.of(oPos, oNeg), req, exactOnlyCtx, 2);
+        // Both non-exact donors receive identical -1.0 raw penalty -> tie broken by donor ID (D-ONEG < D-OPOS)
+        assertThat(exactMatches.get(0).score()).isEqualTo(exactMatches.get(1).score());
+        assertThat(exactMatches).extracting(RankedMatch::donorId).containsExactly("D-ONEG", "D-OPOS");
+
+        Context logGradCtx = new Context(
+            zoneMap, Duration.ofHours(24), now, PopulationFrequencyTable.defaultIndianPopulation(),
+            10.0, 1.0, 2.0, new WeightProfile(0.65, 0.35, 0.0),
+            Context.DEFAULT_ACTIVE_FACTORS, TieBreakStrategy.DONOR_ID, RarityMode.LOG_GRADIENT
+        );
+        List<RankedMatch> logMatches = ranker.rank(List.of(oNeg, oPos), req, logGradCtx, 2);
+        assertThat(logMatches).extracting(RankedMatch::donorId).containsExactly("D-OPOS", "D-ONEG");
     }
 }

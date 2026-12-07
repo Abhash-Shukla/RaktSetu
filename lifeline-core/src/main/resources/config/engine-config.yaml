@@ -8,6 +8,7 @@ cooldown:
 geography:
   roadFactor: 1.3
   locationFreshnessHours: 24
+  proximityHalfDistanceKm: 10.0
 
 urgencyProfiles:
   CRITICAL:
@@ -25,3 +26,4 @@ urgencyProfiles:
 
 selection:
   defaultTopN: 5
+  tieBreakStrategy: DONOR_ID

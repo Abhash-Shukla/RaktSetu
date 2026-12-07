@@ -47,4 +47,15 @@ public record PopulationFrequencyTable(Map<BloodGroup, Double> frequencies) {
     public double rarityScoreOf(BloodGroup group) {
         return 1.0 - frequencyOf(group);
     }
+
+    /**
+     * Returns the smallest positive frequency across all groups in this table.
+     */
+    public double minPositiveFrequency() {
+        return frequencies.values().stream()
+            .filter(v -> v > 0.0)
+            .mapToDouble(Double::doubleValue)
+            .min()
+            .orElse(0.004802);
+    }
 }

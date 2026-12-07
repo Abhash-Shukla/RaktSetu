@@ -23,6 +23,7 @@ class YamlConfigLoaderTest {
 
         assertThat(config.geography().roadFactor()).isEqualTo(1.3);
         assertThat(config.geography().locationFreshnessHours()).isEqualTo(24);
+        assertThat(config.geography().proximityHalfDistanceKm()).isEqualTo(10.0);
 
         WeightProfile critical = config.urgencyProfiles().get(Urgency.CRITICAL);
         assertThat(critical.proximity()).isEqualTo(0.85);
@@ -30,6 +31,7 @@ class YamlConfigLoaderTest {
         assertThat(critical.responsiveness()).isEqualTo(0.0);
 
         assertThat(config.selection().defaultTopN()).isEqualTo(5);
+        assertThat(config.selection().tieBreakStrategy()).isEqualTo(TieBreakStrategy.DONOR_ID);
     }
 
     @Test
@@ -42,6 +44,7 @@ class YamlConfigLoaderTest {
             geography:
               roadFactor: 1.5
               locationFreshnessHours: 12
+              proximityHalfDistanceKm: 20.0
             urgencyProfiles:
               CRITICAL:
                 proximity: 0.70
@@ -57,6 +60,7 @@ class YamlConfigLoaderTest {
                 responsiveness: 0.0
             selection:
               defaultTopN: 10
+              tieBreakStrategy: LEAST_RECENTLY_CONTACTED
             """;
 
         EngineConfig config = YamlConfigLoader.load(yaml);
@@ -65,7 +69,9 @@ class YamlConfigLoaderTest {
         assertThat(config.cooldown().cooldownDaysFemale()).isEqualTo(90);
         assertThat(config.geography().roadFactor()).isEqualTo(1.5);
         assertThat(config.geography().locationFreshnessHours()).isEqualTo(12);
+        assertThat(config.geography().proximityHalfDistanceKm()).isEqualTo(20.0);
         assertThat(config.selection().defaultTopN()).isEqualTo(10);
+        assertThat(config.selection().tieBreakStrategy()).isEqualTo(TieBreakStrategy.LEAST_RECENTLY_CONTACTED);
         assertThat(config.urgencyProfiles().get(Urgency.CRITICAL).proximity()).isEqualTo(0.70);
     }
 

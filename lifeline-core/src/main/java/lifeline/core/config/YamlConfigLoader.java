@@ -89,7 +89,9 @@ public final class YamlConfigLoader {
                 ? n.doubleValue() : GeographyConfig.DEFAULT_ROAD_FACTOR;
             int freshnessHours = geoMap.get("locationFreshnessHours") instanceof Number n
                 ? n.intValue() : GeographyConfig.DEFAULT_FRESHNESS_HOURS;
-            geography = new GeographyConfig(roadFactor, freshnessHours);
+            double halfDist = geoMap.get("proximityHalfDistanceKm") instanceof Number n
+                ? n.doubleValue() : GeographyConfig.DEFAULT_PROXIMITY_HALF_DISTANCE_KM;
+            geography = new GeographyConfig(roadFactor, freshnessHours, halfDist);
         }
 
         // 3. Urgency profiles
@@ -117,7 +119,10 @@ public final class YamlConfigLoader {
         if (root.get("selection") instanceof Map<?, ?> selMap) {
             int topN = selMap.get("defaultTopN") instanceof Number n
                 ? n.intValue() : SelectionConfig.DEFAULT_TOP_N;
-            selection = new SelectionConfig(topN);
+            TieBreakStrategy tieBreak = selMap.get("tieBreakStrategy") != null
+                ? TieBreakStrategy.valueOf(String.valueOf(selMap.get("tieBreakStrategy")).trim().toUpperCase())
+                : SelectionConfig.DEFAULT_TIE_BREAK_STRATEGY;
+            selection = new SelectionConfig(topN, tieBreak);
         }
 
         return new EngineConfig(cooldown, geography, profiles, selection);
