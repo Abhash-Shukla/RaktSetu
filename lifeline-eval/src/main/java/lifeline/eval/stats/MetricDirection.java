@@ -20,7 +20,9 @@ public enum MetricDirection {
             || m.equals("common_request_fulfillment")
             || m.equals("tier0_resolved_share")
             || m.equals("donor_contacts_avoided")
-            || m.equals("fallback_resolved_count")) {
+            || m.equals("fallback_resolved_count")
+            || m.equals("donors_ever_contacted_share")
+            || m.equals("s5b_validation_auc")) {
             return HIGHER_IS_BETTER;
         }
         // All others in protocol are costs/errors/waste/load where lower is preferred:

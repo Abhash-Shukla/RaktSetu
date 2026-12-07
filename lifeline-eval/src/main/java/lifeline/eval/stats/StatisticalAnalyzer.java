@@ -79,6 +79,29 @@ public final class StatisticalAnalyzer {
         "S6_DEFAULT", List.of("S6_PERTURBED_BEST", "S6_PERTURBED_MIN", "S6_SINGLE_URGENCY")
     );
 
+    public static final Map<String, List<String>> S5B_MAPPINGS = Map.of(
+        "S6", List.of("S5B", "S5A"),
+        "S7", List.of("S5B", "S5A")
+    );
+
+    public static final Map<String, List<String>> E5B_MAPPINGS = Map.of(
+        "S6", List.of("S6_TOPB_PARALLEL")
+    );
+
+    public static final Map<String, List<String>> E11_MAPPINGS = Map.of(
+        "S6", List.of("S2", "S4"),
+        "S7", List.of("S2", "S4")
+    );
+
+    public static final Map<String, List<String>> E12_MAPPINGS = Map.of(
+        "S6_LEAST_RECENTLY_CONTACTED", List.of("S6_DONOR_ID")
+    );
+
+    public static final Map<String, List<String>> E3B_MAPPINGS = Map.of(
+        "S6", List.of("S6_EXACT_MATCH_ONLY", "S6_LOG_GRADIENT", "S6_NO_RARITY"),
+        "S6_LOG_GRADIENT", List.of("S6_EXACT_MATCH_ONLY", "S6_NO_RARITY")
+    );
+
     private final double alpha;
     private final long bootstrapSeed;
     private final List<String> candidateSystems;
@@ -120,17 +143,32 @@ public final class StatisticalAnalyzer {
         if ("E2".equalsIgnoreCase(experiment)) {
             return new StatisticalAnalyzer(DEFAULT_ALPHA, DEFAULT_BOOTSTRAP_SEED, E2_MAPPINGS);
         }
+        if (experiment != null && (experiment.equalsIgnoreCase("S5B") || experiment.toUpperCase().startsWith("S5B_"))) {
+            return new StatisticalAnalyzer(DEFAULT_ALPHA, DEFAULT_BOOTSTRAP_SEED, S5B_MAPPINGS);
+        }
+        if (experiment != null && (experiment.equalsIgnoreCase("E3B") || experiment.toUpperCase().startsWith("E3B_") || experiment.toUpperCase().startsWith("E3B-"))) {
+            return new StatisticalAnalyzer(DEFAULT_ALPHA, DEFAULT_BOOTSTRAP_SEED, E3B_MAPPINGS);
+        }
         if (experiment != null && (experiment.equalsIgnoreCase("E3") || experiment.toUpperCase().startsWith("E3_") || experiment.toUpperCase().startsWith("E3-"))) {
             return new StatisticalAnalyzer(DEFAULT_ALPHA, DEFAULT_BOOTSTRAP_SEED, E3_MAPPINGS);
         }
         if (experiment != null && (experiment.equalsIgnoreCase("E4") || experiment.toUpperCase().startsWith("E4_") || experiment.toUpperCase().startsWith("E4-"))) {
             return new StatisticalAnalyzer(DEFAULT_ALPHA, DEFAULT_BOOTSTRAP_SEED, E4_MAPPINGS);
         }
+        if (experiment != null && (experiment.equalsIgnoreCase("E5B") || experiment.toUpperCase().startsWith("E5B_") || experiment.toUpperCase().startsWith("E5B-"))) {
+            return new StatisticalAnalyzer(DEFAULT_ALPHA, DEFAULT_BOOTSTRAP_SEED, E5B_MAPPINGS);
+        }
         if (experiment != null && (experiment.equalsIgnoreCase("E5") || experiment.toUpperCase().startsWith("E5_") || experiment.toUpperCase().startsWith("E5-"))) {
             return new StatisticalAnalyzer(DEFAULT_ALPHA, DEFAULT_BOOTSTRAP_SEED, E5_MAPPINGS);
         }
         if (experiment != null && (experiment.equalsIgnoreCase("E6") || experiment.toUpperCase().startsWith("E6_") || experiment.toUpperCase().startsWith("E6-"))) {
             return new StatisticalAnalyzer(DEFAULT_ALPHA, DEFAULT_BOOTSTRAP_SEED, E6_MAPPINGS);
+        }
+        if (experiment != null && (experiment.equalsIgnoreCase("E11") || experiment.toUpperCase().startsWith("E11_") || experiment.toUpperCase().startsWith("E11-"))) {
+            return new StatisticalAnalyzer(DEFAULT_ALPHA, DEFAULT_BOOTSTRAP_SEED, E11_MAPPINGS);
+        }
+        if (experiment != null && (experiment.equalsIgnoreCase("E12") || experiment.toUpperCase().startsWith("E12_") || experiment.toUpperCase().startsWith("E12-"))) {
+            return new StatisticalAnalyzer(DEFAULT_ALPHA, DEFAULT_BOOTSTRAP_SEED, E12_MAPPINGS);
         }
         return new StatisticalAnalyzer();
     }

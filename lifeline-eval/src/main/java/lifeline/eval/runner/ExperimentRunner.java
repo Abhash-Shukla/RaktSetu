@@ -262,6 +262,7 @@ public final class ExperimentRunner {
             system,
             world,
             oracle,
+            responseModel,
             new SplittableRandom(seed + 200L),
             seed
         );
@@ -315,7 +316,7 @@ public final class ExperimentRunner {
         };
     }
 
-    private String resolveGitCommit() {
+    public static String resolveGitCommit() {
         try {
             Process process = new ProcessBuilder("git", "rev-parse", "HEAD").start();
             try (Scanner s = new Scanner(process.getInputStream(), StandardCharsets.UTF_8)) {
@@ -329,11 +330,15 @@ public final class ExperimentRunner {
     }
 
     private String computeConfigHash() {
-        if (configPath == null || !Files.exists(configPath)) {
+        return computeConfigHash(configPath);
+    }
+
+    public static String computeConfigHash(Path path) {
+        if (path == null || !Files.exists(path)) {
             return "sha256-default";
         }
         try {
-            byte[] bytes = Files.readAllBytes(configPath);
+            byte[] bytes = Files.readAllBytes(path);
             MessageDigest md = MessageDigest.getInstance("SHA-256");
             byte[] digest = md.digest(bytes);
             StringBuilder sb = new StringBuilder();

@@ -7,6 +7,11 @@ import lifeline.eval.runner.ExperimentRunner;
 import lifeline.eval.stats.EvaluationDatasetType;
 import lifeline.eval.stats.StatisticalAnalyzer;
 import lifeline.eval.stats.StatisticalComparison;
+import lifeline.eval.study.cal.CalReportStudy;
+import lifeline.eval.study.e11.E11Study;
+import lifeline.eval.study.e12.E12Study;
+import lifeline.eval.study.e3b.E3BStudy;
+import lifeline.eval.study.e5b.E5BStudy;
 import lifeline.eval.study.explanation.E7Config;
 import lifeline.eval.study.explanation.E7ExplanationStudy;
 import lifeline.eval.study.explanation.E7StudyResult;
@@ -16,6 +21,7 @@ import lifeline.eval.study.fallback.E5StudyResult;
 import lifeline.eval.study.inventory.E4Config;
 import lifeline.eval.study.inventory.E4InventoryStudy;
 import lifeline.eval.study.inventory.E4StudyResult;
+import lifeline.eval.study.s5b.S5BStudy;
 import lifeline.eval.study.sensitivity.E6Config;
 import lifeline.eval.study.sensitivity.E6StudyResult;
 import lifeline.eval.study.sensitivity.E6WeightStudy;
@@ -119,6 +125,36 @@ public final class EvalCli {
 
         if ("E8".equals(experiment)) {
             handleRunE8(configPath, outputDir);
+            return;
+        }
+
+        if ("S5B".equals(experiment)) {
+            handleRunS5B(configPath, explicitSeeds, outputDir);
+            return;
+        }
+
+        if ("CAL".equals(experiment)) {
+            handleRunCal(configPath, explicitSeeds, outputDir);
+            return;
+        }
+
+        if ("E5B".equals(experiment)) {
+            handleRunE5B(configPath, explicitSeeds, outputDir);
+            return;
+        }
+
+        if ("E11".equals(experiment)) {
+            handleRunE11(configPath, explicitSeeds, outputDir);
+            return;
+        }
+
+        if ("E12".equals(experiment)) {
+            handleRunE12(configPath, explicitSeeds, outputDir);
+            return;
+        }
+
+        if ("E3B".equals(experiment)) {
+            handleRunE3B(configPath, explicitSeeds, outputDir);
             return;
         }
 
@@ -592,8 +628,133 @@ public final class EvalCli {
         System.out.printf("Artifacts written to %s:%n", outPath.toAbsolutePath());
         System.out.printf("  - Scalability CSV    : %s%n", outPath.resolve("e8_scalability.csv"));
         System.out.printf("  - Scalability JSON   : %s%n", outPath.resolve("e8_scalability.json"));
-        System.out.printf("  - Markdown Report    : %s%n", outPath.resolve("e8_benchmark_report.md"));
+        System.out.println("  - Markdown Report    : %s%n".formatted(outPath.resolve("e8_benchmark_report.md")));
         System.out.println("================================================================================");
+    }
+
+    private static void handleRunS5B(Path configPath, List<Long> explicitSeeds, String outputDir) {
+        if (configPath == null && Files.exists(Path.of("configs", "s5b.yaml"))) {
+            configPath = Path.of("configs", "s5b.yaml");
+        }
+        ExperimentConfig config = (configPath != null && Files.exists(configPath))
+            ? ExperimentConfig.load(configPath)
+            : new ExperimentConfig("S5B", List.of("S5A", "S5B", "S6", "S7"), List.of("M1", "M2", "M3"),
+                ExperimentConfig.defaultReportingSeeds(), "results/s5b-final", 16);
+        if (explicitSeeds != null || outputDir != null) {
+            config = new ExperimentConfig(
+                config.experiment(), config.systems(), config.responseModels(),
+                explicitSeeds != null ? explicitSeeds : config.seeds(),
+                outputDir != null ? outputDir : config.outputDir(),
+                config.parallelism()
+            );
+        }
+        S5BStudy.Result res = new S5BStudy(config, configPath).run();
+        System.out.printf("S5B completed: csv=%s, validation=%s, manifest=%s%n",
+            res.csvPath(), res.validationCsvPath(), res.manifestPath());
+    }
+
+    private static void handleRunCal(Path configPath, List<Long> explicitSeeds, String outputDir) {
+        if (configPath == null && Files.exists(Path.of("configs", "cal.yaml"))) {
+            configPath = Path.of("configs", "cal.yaml");
+        }
+        ExperimentConfig config = (configPath != null && Files.exists(configPath))
+            ? ExperimentConfig.load(configPath)
+            : new ExperimentConfig("CAL", List.of("S4", "S5B"), List.of("M1", "M2", "M3"),
+                ExperimentConfig.defaultReportingSeeds(), "results/cal-final", 16);
+        if (explicitSeeds != null || outputDir != null) {
+            config = new ExperimentConfig(
+                config.experiment(), config.systems(), config.responseModels(),
+                explicitSeeds != null ? explicitSeeds : config.seeds(),
+                outputDir != null ? outputDir : config.outputDir(),
+                config.parallelism()
+            );
+        }
+        CalReportStudy.Result res = new CalReportStudy(config, configPath).run();
+        System.out.printf("CAL completed: csv=%s, summary=%s, manifest=%s%n",
+            res.resultsCsvPath(), res.summaryCsvPath(), res.manifestPath());
+    }
+
+    private static void handleRunE5B(Path configPath, List<Long> explicitSeeds, String outputDir) {
+        if (configPath == null && Files.exists(Path.of("configs", "e5b.yaml"))) {
+            configPath = Path.of("configs", "e5b.yaml");
+        }
+        ExperimentConfig base = (configPath != null && Files.exists(configPath))
+            ? ExperimentConfig.load(configPath)
+            : new ExperimentConfig("E5B", List.of("S6", "S6_TOPB_PARALLEL"), List.of("M1", "M2", "M3"),
+                ExperimentConfig.defaultReportingSeeds(), "results/e5b-final", 16);
+        E5BStudy.Config cfg = new E5BStudy.Config(
+            List.of(5, 10),
+            base.responseModels(),
+            explicitSeeds != null ? explicitSeeds : base.seeds(),
+            outputDir != null ? outputDir : base.outputDir(),
+            base.parallelism(),
+            configPath
+        );
+        E5BStudy.Result res = new E5BStudy(cfg).run();
+        System.out.printf("E5B completed: csv=%s, manifest=%s%n", res.csvPath(), res.manifestPath());
+    }
+
+    private static void handleRunE11(Path configPath, List<Long> explicitSeeds, String outputDir) {
+        if (configPath == null && Files.exists(Path.of("configs", "e11.yaml"))) {
+            configPath = Path.of("configs", "e11.yaml");
+        }
+        ExperimentConfig base = (configPath != null && Files.exists(configPath))
+            ? ExperimentConfig.load(configPath)
+            : new ExperimentConfig("E11", List.of("S6", "S7", "S2", "S4"), List.of("M1", "M2", "M3"),
+                ExperimentConfig.defaultReportingSeeds(), "results/e11-final", 16);
+        E11Study.Config cfg = new E11Study.Config(
+            List.of(5.0, 10.0, 20.0, 40.0),
+            base.responseModels(),
+            explicitSeeds != null ? explicitSeeds : base.seeds(),
+            outputDir != null ? outputDir : base.outputDir(),
+            base.parallelism(),
+            Path.of("results/e1-final/e1_results.csv"),
+            configPath
+        );
+        E11Study.Result res = new E11Study(cfg).run();
+        System.out.printf("E11 completed: csv=%s, manifest=%s, reproducedE1At10Km=%s%n",
+            res.csvPath(), res.manifestPath(), res.reproducedE1At10Km());
+    }
+
+    private static void handleRunE12(Path configPath, List<Long> explicitSeeds, String outputDir) {
+        if (configPath == null && Files.exists(Path.of("configs", "e12.yaml"))) {
+            configPath = Path.of("configs", "e12.yaml");
+        }
+        ExperimentConfig base = (configPath != null && Files.exists(configPath))
+            ? ExperimentConfig.load(configPath)
+            : new ExperimentConfig("E12", List.of("S6_DONOR_ID", "S6_LEAST_RECENTLY_CONTACTED"), List.of("M1", "M2", "M3"),
+                ExperimentConfig.defaultReportingSeeds(), "results/e12-final", 16);
+        E12Study.Config cfg = new E12Study.Config(
+            base.systems(),
+            base.responseModels(),
+            explicitSeeds != null ? explicitSeeds : base.seeds(),
+            outputDir != null ? outputDir : base.outputDir(),
+            base.parallelism(),
+            configPath
+        );
+        E12Study.Result res = new E12Study(cfg).run();
+        System.out.printf("E12 completed: csv=%s, manifest=%s%n", res.csvPath(), res.manifestPath());
+    }
+
+    private static void handleRunE3B(Path configPath, List<Long> explicitSeeds, String outputDir) {
+        if (configPath == null && Files.exists(Path.of("configs", "e3b.yaml"))) {
+            configPath = Path.of("configs", "e3b.yaml");
+        }
+        ExperimentConfig base = (configPath != null && Files.exists(configPath))
+            ? ExperimentConfig.load(configPath)
+            : new ExperimentConfig("E3B", List.of("S6_EXACT_MATCH_ONLY", "S6", "S6_LOG_GRADIENT", "S6_NO_RARITY"),
+                List.of("M1", "M2", "M3"), ExperimentConfig.defaultReportingSeeds(), "results/e3b-final", 16);
+        E3BStudy.Config cfg = new E3BStudy.Config(
+            List.of(1.0, 1.5, 2.0, 3.0),
+            base.systems(),
+            base.responseModels(),
+            explicitSeeds != null ? explicitSeeds : base.seeds(),
+            outputDir != null ? outputDir : base.outputDir(),
+            base.parallelism(),
+            configPath
+        );
+        E3BStudy.Result res = new E3BStudy(cfg).run();
+        System.out.printf("E3B completed: csv=%s, manifest=%s%n", res.csvPath(), res.manifestPath());
     }
 
     private static void handleAnalyze(String[] args) {
