@@ -25,13 +25,14 @@ lifeline:
   jwt:
     # 256-bit secret key (development fallback, overridden via JWT_SECRET in production)
     secret: ${JWT_SECRET:LifeLineRaktSetuSecretKeyMustBeAtLeast256BitsLongForHMACSHA256Security2026}
-    expiration-ms: ${JWT_EXPIRATION_MS:86400000} # 24 hours
+    expiration-ms: ${JWT_EXPIRATION_MS:7200000} # 2 hours (short-lived per SRS AUTH-2)
   matching:
     default-system: "S6"
     tier0-radius-km: 25.0
     top-n: 10
   security:
     public-intake-rate-limit-per-minute: 30
+    login-rate-limit-per-minute: ${LOGIN_RATE_LIMIT_PER_MINUTE:10}
   nlp:
     provider: ${NLP_PROVIDER:fake}
     api-key: ${GEMINI_API_KEY:}

@@ -14,15 +14,29 @@ import java.util.Date;
 @Component
 public class JwtTokenProvider {
 
+    public static final long DEFAULT_EXPIRATION_MS = 7_200_000L; // 2 hours
+
     private final SecretKey key;
     private final long expirationMs;
 
     public JwtTokenProvider(
         @Value("${lifeline.jwt.secret:LifeLineRaktSetuSecretKeyMustBeAtLeast256BitsLongForHMACSHA256Security2026}") String secret,
-        @Value("${lifeline.jwt.expiration-ms:86400000}") long expirationMs
+        @Value("${lifeline.jwt.expiration-ms:7200000}") long expirationMs
     ) {
         this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
         this.expirationMs = expirationMs;
+    }
+
+    public long getExpirationMs() {
+        return expirationMs;
+    }
+
+    public Date getExpirationFromToken(String token) {
+        return getClaims(token).getExpiration();
+    }
+
+    public Date getIssuedAtFromToken(String token) {
+        return getClaims(token).getIssuedAt();
     }
 
     public String generateToken(String username, String role) {
