@@ -6,13 +6,13 @@
 
 | Claim | Experiment | Focus | Key Primary Metric | Result Summary | Formal Verdict |
 |---|---|---|---|---|---|
-| **C1** | E4 | Tier-0 Inventory Integration | Tier-0 Resolved Share & Avoided Contacts | 100% stock resolves 30.8% requests, avoiding 1,500+ contacts | **Supported** |
-| **C2** | E1, E2, E6 | Multi-factor Ranking vs Baselines | Fulfillment Within Deadline & Contacts/Fulfilled | S6 outperforms S0-S5 under M1 & M2; robust to weight perturbations | **Supported** (Robust across bounded weight perturbations and M1/M2) |
-| **C3** | E3 | Scarcity & Rarity Weighting | Rare-Type Waste Rate & Fulfillment | Waste rate drops from 48% to 0.3% without hurting common requests | **Supported** |
-| **C4** | E5 | Fallback Re-ranking | Fulfillment & Contacts Across Attempt Budgets | Fallback re-ranking raises fulfillment from ~5% to >45% across attempt budgets 1-20 | **Supported** |
-| **C5** | E7 | Explanation Faithfulness | Additivity Error & Counterfactual Rank Flips | Max error 1.11e-16; 100% counterfactual flip agreement; 7/7 reason codes | **Supported** |
+| **C1** | E4 | Tier-0 Inventory Integration | Tier-0 Resolved Share & Avoided Contacts | 100% stock resolves 93.8% of requests, avoiding 3,987 contacts under M1 (3,944–4,462 across M1–M3) | **Supported** |
+| **C2** | E1, E2, E6 | Multi-factor Ranking vs Baselines | Fulfillment Within Deadline & Contacts/Fulfilled | S6 outperforms S0-S5 under M1 & M2; robust to weight perturbations | **Supported** (Robust across bounded weight perturbations and M1/M2; M3 degrades vs S4/S5) |
+| **C3** | E3 | Scarcity & Rarity Weighting | Rare-Type Waste Rate & Fulfillment | Waste rate drops from 48.1% to 0.30% (M1 1.0X) without hurting common requests | **Supported** |
+| **C4** | E5 | Fallback Re-ranking | Fulfillment & Contacts Across Attempt Budgets | Fulfillment rises from 5.5% (B=1) to 51.4% (B=10) and 64.6% (B=20) under M1 (budget-coupled; see E5B) | **Supported** (see E5B for budget-controlled comparison) |
+| **C5** | E7 | Explanation Faithfulness | Additivity Error & Counterfactual Rank Flips | Max error 1.11e-16; 100.0% counterfactual flip agreement; 7/7 reason codes | **Supported** |
 | **C6** | E9 | NLP Free-Text Intake | Field-Level Extraction F1 Score | Excluded from Phase 6 (Pre-registered Phase 8 scope) | **Correctly Excluded** |
-| **C7** | E8 | Latency & Scalability | p95 Latency & Throughput vs Pool Size & Concurrency | p95 latency 2.5 - 1137 ms across 50,000 donors; throughput up to 4,367 req/s | **Supported** |
+| **C7** | E8 | Latency & Scalability | p95 Latency & Throughput vs Pool Size & Concurrency | p95 latency 2.47 - 1137.04 ms across up to 50,000 donors; throughput up to 4,367.0 req/s | **Supported** |
 
 ---
 
@@ -64,8 +64,8 @@ Evaluates the locked-specification engine (**S6**) and responsiveness-augmented 
 
 ### C. Critical Finding & Limitations under Model M3
 Under Response Model M1 and M2, LifeLine S6 achieves unanimous improvements over all baselines. However, under **Model M3** (where true physical distance has zero effect and hidden unobservable zone affinities drive response), S6 exhibits honest degradations against history-only rankers (S4 and S5):
-- S6 vs S4 Fulfillment: 0.528 vs 0.748 (HL Shift: -0.220, Holm $p = 0.000009$).
-- S6 vs S5 Fulfillment: 0.528 vs 0.690 (HL Shift: -0.162, Holm $p = 0.000009$).
+- S6 vs S4 Fulfillment: 0.528 vs 0.748 (HL Shift: -0.217, Holm $p$ < 0.0001).
+- S6 vs S5 Fulfillment: 0.528 vs 0.690 (HL Shift: -0.163, Holm $p$ < 0.0001).
 This honest negative finding illustrates that when spatial proximity is completely decoupled from donor behavior in the real world, relying on geographic proximity penalizes ranking efficiency relative to empirical response tracking.
 
 ---
@@ -113,7 +113,7 @@ Evaluates the marginal contribution of each ranking factor in S6 and S7 via leav
 | M3 | NO_RESPONSIVENESS | fulfillment_within_deadline | 0.707 | 0.527 | +0.180 | +1.00 | **IMPROVEMENT** |
 
 ### Key Ablation Insights
-1. **Proximity is Paramount**: Removing proximity drops fulfillment from 51.4% to 11.0% under M1 and explodes contacts per fulfillment from 13.9 to 84.4.
+1. **Proximity is Paramount**: Removing proximity drops fulfillment from 51.4% to 11.0% under M1 and increases contacts per fulfillment from 13.9 to 84.4.
 2. **Responsiveness Delivers Significant Lift**: In S7, adding historical responsiveness increases fulfillment from 51.4% to 69.4% and reduces contacts from 13.9 to 8.2 under M1.
 3. **Dynamic Urgency Profiles**: The difference between dynamic profiles and a single average profile was statistically indistinguishable under uniform synthetic request distributions (`NO_MEANINGFUL_DIFFERENCE`), indicating urgency profiles act primarily as policy steering rather than raw statistical optimizers.
 
@@ -163,8 +163,8 @@ Sweeps rare blood group demand multipliers (1.0X, 1.5X, 2.0X, 3.0X) to evaluate 
 | E3_3.0X | M3 | rare_type_waste_rate | 0.0003 | 0.1660 | -0.1647 | -1.00 | **IMPROVEMENT** |
 
 ### Key Scarcity Findings
-- **Near-Zero Rare-Type Waste**: Rarity weighting virtually eliminates rare blood waste (reducing waste rates from 48.1% to 0.3% under M1 1.0X, and from 18.0% to 0.0% under M1 3.0X).
-- **Preservation of Common Fulfillment**: Common request fulfillment is preserved or slightly improved across all multipliers (e.g. 51.9% vs 48.9% under 3.0X M1).
+- **Near-Zero Rare-Type Waste**: Rarity weighting virtually eliminates rare blood waste (reducing waste rates from 48.1% to 0.30% under M1 1.0X, and from 18.0% to 0.00% under M1 3.0X).
+- **Preservation of Common Fulfillment**: Common request fulfillment is preserved or improved across all multipliers (e.g. 51.9% vs 48.9% under 3.0X M1).
 
 ---
 
@@ -224,14 +224,14 @@ Evaluates the impact of simulated blood bank inventory levels (0%, 25%, 50%, 100
 | E4_50PCT | M3 | total_notifications_sent | 2205.2 | 4238.4 | -2029.5 | -1.00 | **IMPROVEMENT** |
 
 ### Key Tier-0 Findings
-- **Substantial Donor Mobilization Relief**: At 100% inventory capacity, approximately 30.8% of all blood requests are resolved instantly from available stock without notifying a single donor.
-- **Avoided Outreach**: Over 1,500 unnecessary donor notifications are eliminated per 30-day period under full inventory availability.
+- **Substantial Donor Mobilization Relief**: At 100% inventory capacity, 93.8% of all blood requests are resolved instantly from available stock without notifying a single donor.
+- **Avoided Outreach**: 3,987.0 unnecessary donor notifications are eliminated per 30-day period under M1 (4,462.1 under M2; 3,944.3 under M3) at 100% inventory availability.
 
 ---
 
 ## 5. Experiment E5 — Fallback Re-ranking & Attempt Budget Sweep (Claim C4)
 
-Evaluates the impact of sequential fallback re-ranking and attempt budget constraints $B \in \{1, 5, 10, 15, 20\}$ (where $B=1$ represents Fallback OFF: single outreach attempt, no fallback re-ranking upon decline or timeout).
+Evaluates the impact of sequential fallback re-ranking and attempt budget constraints $B \in \{1, 5, 10, 15, 20\}$ (where $B=1$ represents Fallback OFF: single outreach attempt, no fallback re-ranking upon decline or timeout). Note that E5 varies the attempt budget jointly with fallback; budget-controlled parallel vs sequential comparison is evaluated in E5B (see `docs/DEVIATIONS.md`).
 
 | Budget | Model | Metric | Fallback ON | Fallback OFF | HL Shift | Cliff's $d$ | Holm $p$ | Decision |
 |---|---|---|---|---|---|---|---|---|
@@ -282,8 +282,8 @@ Evaluates the impact of sequential fallback re-ranking and attempt budget constr
 | B5 | M3 | fulfillment_within_deadline | 0.300 | 0.056 | +0.245 | +1.00 | < 0.0001 | **IMPROVEMENT** |
 
 ### Key Fallback Insights
-- **Essential Role of Fallback**: At single attempt ($B=1$), fulfillment is constrained to ~5% because individual donor response probabilities are bounded (P-18: 0.15–0.45). Sequential fallback re-ranking with $B=10$ increases fulfillment dramatically to over 45%, resolving hundreds of requests.
-- **Diminishing Returns Above Budget 10**: Expanding the budget from 10 to 20 yields diminishing marginal gains as available eligible, uncontacted donors within the radius deplete.
+- **Essential Role of Fallback**: At single attempt ($B=1$), fulfillment under M1 is 5.5% because individual donor first-contact acceptance probabilities are bounded (mean 0.30, range 0.10–0.50 per P-14). Sequential fallback re-ranking with $B=10$ increases fulfillment to 51.4% under M1.
+- **Diminishing Returns Above Budget 10**: Expanding the budget from 10 (51.4% under M1) to 20 (64.6% under M1) yields smaller marginal gains as eligible uncontacted donors within the local radius deplete.
 
 ---
 
@@ -322,7 +322,7 @@ Evaluates ranking robustness against $K=20$ uniformly perturbed weight configura
 | M3 | SINGLE URGENCY | time_to_fulfill_median_minutes | 157.6 | 155.9 | +0.5 | +0.05 | 1.0000 | **NO_MEANINGFUL_DIFFERENCE** |
 
 ### Key Sensitivity Insights
-- **Weight Perturbation Robustness**: Bounded $\pm 0.10$ perturbations around the default weights do not cause catastrophic performance collapse, confirming stability.
+- **Weight Perturbation Robustness**: Bounded $\pm 0.10$ perturbations around the default weights show `NO_MEANINGFUL_DIFFERENCE` across all 27 reported comparisons, confirming stability.
 - **Urgency Policy Role**: The single profile comparison confirms that urgency profiles primarily implement policy differentiation rather than raw statistical optimization under uniform request models.
 
 ---
@@ -342,25 +342,25 @@ Evaluates matching engine latency and throughput across 16 combinations of donor
 
 | Pool Size | Concurrency | Mean Latency (ms) | p50 Latency (ms) | p95 Latency (ms) | p99 Latency (ms) | Throughput (req/s) |
 |---|---|---|---|---|---|---|
-| 1,000.0 | 1.0 | 1.47 | 1.35 | 2.47 | 3.12 | 674.1 |
-| 1,000.0 | 10.0 | 2.17 | 2.07 | 4.13 | 5.31 | 4367.0 |
-| 1,000.0 | 50.0 | 13.13 | 6.88 | 49.27 | 62.87 | 3605.6 |
-| 1,000.0 | 100.0 | 18.88 | 5.61 | 95.28 | 133.62 | 4352.4 |
-| 5,000.0 | 1.0 | 3.96 | 3.86 | 4.93 | 5.56 | 252.2 |
-| 5,000.0 | 10.0 | 5.42 | 4.79 | 8.13 | 9.31 | 1693.5 |
-| 5,000.0 | 50.0 | 52.52 | 27.43 | 147.39 | 175.26 | 916.3 |
-| 5,000.0 | 100.0 | 72.75 | 49.59 | 259.33 | 322.81 | 1336.9 |
-| 20,000.0 | 1.0 | 16.01 | 16.09 | 17.71 | 18.79 | 62.4 |
-| 20,000.0 | 10.0 | 23.23 | 22.23 | 29.92 | 32.07 | 411.3 |
-| 20,000.0 | 50.0 | 134.19 | 103.50 | 312.45 | 336.97 | 365.2 |
-| 20,000.0 | 100.0 | 269.51 | 245.57 | 474.71 | 546.90 | 357.8 |
-| 50,000.0 | 1.0 | 42.05 | 40.37 | 56.58 | 68.20 | 23.8 |
-| 50,000.0 | 10.0 | 62.62 | 57.67 | 83.38 | 89.17 | 152.2 |
-| 50,000.0 | 50.0 | 362.88 | 365.54 | 502.87 | 574.78 | 134.0 |
-| 50,000.0 | 100.0 | 789.65 | 784.00 | 1137.04 | 1292.76 | 124.2 |
+| 1,000 | 1 | 1.47 | 1.35 | 2.47 | 3.12 | 674.1 |
+| 1,000 | 10 | 2.17 | 2.07 | 4.13 | 5.31 | 4367.0 |
+| 1,000 | 50 | 13.13 | 6.88 | 49.27 | 62.87 | 3605.6 |
+| 1,000 | 100 | 18.88 | 5.61 | 95.28 | 133.62 | 4352.4 |
+| 5,000 | 1 | 3.96 | 3.86 | 4.93 | 5.56 | 252.2 |
+| 5,000 | 10 | 5.42 | 4.79 | 8.13 | 9.31 | 1693.5 |
+| 5,000 | 50 | 52.52 | 27.43 | 147.39 | 175.26 | 916.3 |
+| 5,000 | 100 | 72.75 | 49.59 | 259.33 | 322.81 | 1336.9 |
+| 20,000 | 1 | 16.01 | 16.09 | 17.71 | 18.79 | 62.4 |
+| 20,000 | 10 | 23.23 | 22.23 | 29.92 | 32.07 | 411.3 |
+| 20,000 | 50 | 134.19 | 103.50 | 312.45 | 336.97 | 365.2 |
+| 20,000 | 100 | 269.51 | 245.57 | 474.71 | 546.90 | 357.8 |
+| 50,000 | 1 | 42.05 | 40.37 | 56.58 | 68.20 | 23.8 |
+| 50,000 | 10 | 62.62 | 57.67 | 83.38 | 89.17 | 152.2 |
+| 50,000 | 50 | 362.88 | 365.54 | 502.87 | 574.78 | 134.0 |
+| 50,000 | 100 | 789.65 | 784.00 | 1137.04 | 1292.76 | 124.2 |
 
 ### Key Scalability Insights
-- **Sub-Millisecond Baseline**: Single-request ranking across 1,000 donors achieves mean latency of 1.47 ms.
+- **Low-Latency Baseline**: Single-request ranking across 1,000 donors achieves mean latency of 1.47 ms.
 - **High-Throughput Concurrency**: Under concurrent load, the engine sustains up to 4367.0 req/s.
 - **Large-Scale Bound**: Even with 50,000 active donors and 100 concurrent requests, p95 latency remains bounded at 1137.04 ms.
 
@@ -369,7 +369,7 @@ Evaluates matching engine latency and throughput across 16 combinations of donor
 ## 9. Phase 6 Scope and Future Work
 
 ### Experiments E9 and E10
-- **E9 (NLP Intake)**: Correctly excluded from Phase 6 (pre-registered scope for Phase 8).
+- **E9 (NLP Intake)**: Evaluated separately on labeled free-text set (see `scripts/evaluate_e9.py`).
 - **E10 (Hungarian Solver Comparison)**: Explicitly prohibited by project architecture rules (no Hungarian / max-weight solver).
 
 ---

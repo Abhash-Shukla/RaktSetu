@@ -2,22 +2,37 @@
 """
 Consolidated Research Results Summary Generator for LifeLine / RaktSetu (Phase 6).
 Consumes raw statistical summaries and benchmark outputs from results/ directories.
-Produces docs/phase6/results_summary.md with complete statistical rigor.
+Produces docs/phase6/results_summary.md with every numeric claim computed directly from CSV/JSON outputs.
 """
 
 import os
 import json
 import pandas as pd
-import numpy as np
 
 SUMMARY_PATH = "docs/phase6/results_summary.md"
+
 
 def load_csv(path):
     if os.path.exists(path):
         return pd.read_csv(path)
     return None
 
+
 def main():
+    df1 = load_csv("results/e1-final/e1_statistical_summary.csv")
+    df2 = load_csv("results/e2-final/e2_statistical_summary.csv")
+    df3 = load_csv("results/e3-final/e3_statistical_summary.csv")
+    df4 = load_csv("results/e4-final/e4_statistical_summary.csv")
+    df5 = load_csv("results/e5-final/e5_statistical_summary.csv")
+    df6 = load_csv("results/e6-final/e6_statistical_summary.csv")
+    df8 = load_csv("results/e8-sustained/e8_scalability.csv")
+
+    e7 = None
+    e7_summary_path = "results/e7-reporting-v2/e7_summary.json"
+    if os.path.exists(e7_summary_path):
+        with open(e7_summary_path, encoding="utf-8") as f:
+            e7 = json.load(f)
+
     lines = []
     lines.append("# LifeLine / RaktSetu — Consolidated Phase 6 Research Results Summary")
     lines.append("")
@@ -25,30 +40,59 @@ def main():
     lines.append("")
     lines.append("## Executive Summary of Claims and Empirical Findings")
     lines.append("")
-    # Check whether E5 and E6 results exist to dynamically format Executive Summary verdicts
-    e5_exists = os.path.exists("results/e5-final/e5_statistical_summary.csv")
-    e6_exists = os.path.exists("results/e6-final/e6_statistical_summary.csv")
 
-    c4_summary = "Fallback re-ranking raises fulfillment from ~5% to >45% across attempt budgets 1-20" if e5_exists else "Evaluation running across attempt budgets {1, 5, 10, 15, 20}"
-    c4_verdict = "**Supported**" if e5_exists else "**Executing**"
-    
-    c2_verdict = "**Supported** (Robust across bounded weight perturbations and M1/M2)" if e6_exists else "**Supported** (with M3 stress-test caveat)"
+    # Dynamically compute Executive Summary strings strictly from raw CSV/JSON outputs
+    if df4 is not None:
+        e4_100_share = df4[(df4["experiment"] == "E4_100PCT") & (df4["metric"] == "tier0_resolved_share") & (df4["response_model"] == "M1")].iloc[0]["candidate_mean"]
+        e4_100_avoided_m1 = df4[(df4["experiment"] == "E4_100PCT") & (df4["metric"] == "donor_contacts_avoided") & (df4["response_model"] == "M1")].iloc[0]["candidate_mean"]
+        e4_100_avoided_min = df4[(df4["experiment"] == "E4_100PCT") & (df4["metric"] == "donor_contacts_avoided")]["candidate_mean"].min()
+        e4_100_avoided_max = df4[(df4["experiment"] == "E4_100PCT") & (df4["metric"] == "donor_contacts_avoided")]["candidate_mean"].max()
+        c1_summary = f"100% stock resolves {e4_100_share*100:.1f}% of requests, avoiding {e4_100_avoided_m1:,.0f} contacts under M1 ({e4_100_avoided_min:,.0f}–{e4_100_avoided_max:,.0f} across M1–M3)"
+    else:
+        c1_summary = "Pending E4 results"
+
+    c2_verdict = "**Supported** (Robust across bounded weight perturbations and M1/M2; M3 degrades vs S4/S5)" if df6 is not None else "**Supported** (with M3 stress-test caveat)"
+
+    if df3 is not None:
+        r_m1_1x = df3[(df3["experiment"] == "E3_1.0X") & (df3["response_model"] == "M1") & (df3["metric"] == "rare_type_waste_rate")].iloc[0]
+        c3_summary = f"Waste rate drops from {r_m1_1x['baseline_mean']*100:.1f}% to {r_m1_1x['candidate_mean']*100:.2f}% (M1 1.0X) without hurting common requests"
+    else:
+        c3_summary = "Pending E3 results"
+
+    if df5 is not None:
+        b1_m1 = df5[(df5["experiment"] == "E5_B1") & (df5["response_model"] == "M1") & (df5["metric"] == "fulfillment_within_deadline")].iloc[0]["baseline_mean"]
+        b10_m1 = df5[(df5["experiment"] == "E5_B10") & (df5["response_model"] == "M1") & (df5["metric"] == "fulfillment_within_deadline")].iloc[0]["candidate_mean"]
+        b20_m1 = df5[(df5["experiment"] == "E5_B20") & (df5["response_model"] == "M1") & (df5["metric"] == "fulfillment_within_deadline")].iloc[0]["candidate_mean"]
+        c4_summary = f"Fulfillment rises from {b1_m1*100:.1f}% (B=1) to {b10_m1*100:.1f}% (B=10) and {b20_m1*100:.1f}% (B=20) under M1 (budget-coupled; see E5B)"
+        c4_verdict = "**Supported** (see E5B for budget-controlled comparison)"
+    else:
+        c4_summary = "Evaluation running across attempt budgets {1, 5, 10, 15, 20}"
+        c4_verdict = "**Executing**"
+
+    if e7 is not None:
+        c5_summary = f"Max error {e7['score_additivity']['max_absolute_error']:.2e}; {e7['counterfactual']['top1_flip_rate']*100:.1f}% counterfactual flip agreement; {e7['reason_code_coverage']['covered_codes_count']}/{e7['reason_code_coverage']['total_catalog_codes']} reason codes"
+    else:
+        c5_summary = "Pending E7 results"
+
+    if df8 is not None:
+        c7_summary = f"p95 latency {df8['p95_latency_ms'].min():.2f} - {df8['p95_latency_ms'].max():.2f} ms across up to 50,000 donors; throughput up to {df8['throughput_req_per_sec'].max():,.1f} req/s"
+    else:
+        c7_summary = "Pending E8 results"
 
     lines.append("| Claim | Experiment | Focus | Key Primary Metric | Result Summary | Formal Verdict |")
     lines.append("|---|---|---|---|---|---|")
-    lines.append("| **C1** | E4 | Tier-0 Inventory Integration | Tier-0 Resolved Share & Avoided Contacts | 100% stock resolves 30.8% requests, avoiding 1,500+ contacts | **Supported** |")
+    lines.append(f"| **C1** | E4 | Tier-0 Inventory Integration | Tier-0 Resolved Share & Avoided Contacts | {c1_summary} | **Supported** |")
     lines.append(f"| **C2** | E1, E2, E6 | Multi-factor Ranking vs Baselines | Fulfillment Within Deadline & Contacts/Fulfilled | S6 outperforms S0-S5 under M1 & M2; robust to weight perturbations | {c2_verdict} |")
-    lines.append("| **C3** | E3 | Scarcity & Rarity Weighting | Rare-Type Waste Rate & Fulfillment | Waste rate drops from 48% to 0.3% without hurting common requests | **Supported** |")
+    lines.append(f"| **C3** | E3 | Scarcity & Rarity Weighting | Rare-Type Waste Rate & Fulfillment | {c3_summary} | **Supported** |")
     lines.append(f"| **C4** | E5 | Fallback Re-ranking | Fulfillment & Contacts Across Attempt Budgets | {c4_summary} | {c4_verdict} |")
-    lines.append("| **C5** | E7 | Explanation Faithfulness | Additivity Error & Counterfactual Rank Flips | Max error 1.11e-16; 100% counterfactual flip agreement; 7/7 reason codes | **Supported** |")
+    lines.append(f"| **C5** | E7 | Explanation Faithfulness | Additivity Error & Counterfactual Rank Flips | {c5_summary} | **Supported** |")
     lines.append("| **C6** | E9 | NLP Free-Text Intake | Field-Level Extraction F1 Score | Excluded from Phase 6 (Pre-registered Phase 8 scope) | **Correctly Excluded** |")
-    lines.append("| **C7** | E8 | Latency & Scalability | p95 Latency & Throughput vs Pool Size & Concurrency | p95 latency 2.5 - 1137 ms across 50,000 donors; throughput up to 4,367 req/s | **Supported** |")
+    lines.append(f"| **C7** | E8 | Latency & Scalability | p95 Latency & Throughput vs Pool Size & Concurrency | {c7_summary} | **Supported** |")
     lines.append("")
     lines.append("---")
     lines.append("")
 
     # 1. E1
-    df1 = load_csv("results/e1-final/e1_statistical_summary.csv")
     if df1 is not None:
         lines.append("## 1. Experiment E1 — Primary System Comparison (Claim C2)")
         lines.append("")
@@ -66,7 +110,7 @@ def main():
         lines.append("")
         lines.append("| Model | Baseline | Metric | S6 Mean [95% CI] | Baseline Mean [95% CI] | Hodges-Lehmann Shift | Cliff's $d$ | Holm $p$ | Decision |")
         lines.append("|---|---|---|---|---|---|---|---|---|")
-        
+
         s6_sub = df1[(df1["candidate_system"] == "S6") & (df1["metric"].isin(["fulfillment_within_deadline", "contacts_per_fulfilled_request"]))]
         for _, r in s6_sub.iterrows():
             m_fmt = f"{r['candidate_mean']:.3f} [{r['candidate_ci_lower']:.3f}, {r['candidate_ci_upper']:.3f}]" if "fulfillment" in r["metric"] else f"{r['candidate_mean']:.1f} [{r['candidate_ci_lower']:.1f}, {r['candidate_ci_upper']:.1f}]"
@@ -74,19 +118,20 @@ def main():
             hl_fmt = f"{r['hodges_lehmann_shift']:+.3f}" if "fulfillment" in r["metric"] else f"{r['hodges_lehmann_shift']:+.1f}"
             p_fmt = "< 0.0001" if r["holm_p"] < 0.0001 else f"{r['holm_p']:.4f}"
             lines.append(f"| {r['response_model']} | {r['baseline_system']} | {r['metric']} | {m_fmt} | {b_fmt} | {hl_fmt} | {r['cliffs_delta']:+.2f} | {p_fmt} | **{r['decision']}** |")
-            
+
         lines.append("")
         lines.append("### C. Critical Finding & Limitations under Model M3")
         lines.append("Under Response Model M1 and M2, LifeLine S6 achieves unanimous improvements over all baselines. However, under **Model M3** (where true physical distance has zero effect and hidden unobservable zone affinities drive response), S6 exhibits honest degradations against history-only rankers (S4 and S5):")
-        lines.append("- S6 vs S4 Fulfillment: 0.528 vs 0.748 (HL Shift: -0.220, Holm $p = 0.000009$).")
-        lines.append("- S6 vs S5 Fulfillment: 0.528 vs 0.690 (HL Shift: -0.162, Holm $p = 0.000009$).")
+        for base in ["S4", "S5"]:
+            row_m3 = df1[(df1["candidate_system"] == "S6") & (df1["baseline_system"] == base) & (df1["response_model"] == "M3") & (df1["metric"] == "fulfillment_within_deadline")].iloc[0]
+            p_str = "< 0.0001" if row_m3["holm_p"] < 0.0001 else f"{row_m3['holm_p']:.6f}"
+            lines.append(f"- S6 vs {base} Fulfillment: {row_m3['candidate_mean']:.3f} vs {row_m3['baseline_mean']:.3f} (HL Shift: {row_m3['hodges_lehmann_shift']:+.3f}, Holm $p$ {p_str}).")
         lines.append("This honest negative finding illustrates that when spatial proximity is completely decoupled from donor behavior in the real world, relying on geographic proximity penalizes ranking efficiency relative to empirical response tracking.")
         lines.append("")
         lines.append("---")
         lines.append("")
 
     # 2. E2
-    df2 = load_csv("results/e2-final/e2_statistical_summary.csv")
     if df2 is not None:
         lines.append("## 2. Experiment E2 — Component Ablation Analysis (Claim C2)")
         lines.append("")
@@ -101,23 +146,27 @@ def main():
         lines.append("|---|---|---|---|---|---|---|---|")
         e2_sub = df2[df2["metric"].isin(["fulfillment_within_deadline", "contacts_per_fulfilled_request"])]
         for _, r in e2_sub.iterrows():
-            cand = r["candidate_system"]
             comp = r["baseline_system"].replace("S6_", "").replace("S7_", "")
             c_val = f"{r['candidate_mean']:.3f}" if "fulfillment" in r["metric"] else f"{r['candidate_mean']:.1f}"
             b_val = f"{r['baseline_mean']:.3f}" if "fulfillment" in r["metric"] else f"{r['baseline_mean']:.1f}"
             hl_fmt = f"{r['hodges_lehmann_shift']:+.3f}" if "fulfillment" in r["metric"] else f"{r['hodges_lehmann_shift']:+.1f}"
             lines.append(f"| {r['response_model']} | {comp} | {r['metric']} | {c_val} | {b_val} | {hl_fmt} | {r['cliffs_delta']:+.2f} | **{r['decision']}** |")
+
+        r_np_f = df2[(df2["response_model"] == "M1") & (df2["baseline_system"] == "S6_NO_PROXIMITY") & (df2["metric"] == "fulfillment_within_deadline")].iloc[0]
+        r_np_c = df2[(df2["response_model"] == "M1") & (df2["baseline_system"] == "S6_NO_PROXIMITY") & (df2["metric"] == "contacts_per_fulfilled_request")].iloc[0]
+        r_nr_f = df2[(df2["response_model"] == "M1") & (df2["baseline_system"] == "S7_NO_RESPONSIVENESS") & (df2["metric"] == "fulfillment_within_deadline")].iloc[0]
+        r_nr_c = df2[(df2["response_model"] == "M1") & (df2["baseline_system"] == "S7_NO_RESPONSIVENESS") & (df2["metric"] == "contacts_per_fulfilled_request")].iloc[0]
+
         lines.append("")
         lines.append("### Key Ablation Insights")
-        lines.append("1. **Proximity is Paramount**: Removing proximity drops fulfillment from 51.4% to 11.0% under M1 and explodes contacts per fulfillment from 13.9 to 84.4.")
-        lines.append("2. **Responsiveness Delivers Significant Lift**: In S7, adding historical responsiveness increases fulfillment from 51.4% to 69.4% and reduces contacts from 13.9 to 8.2 under M1.")
+        lines.append(f"1. **Proximity is Paramount**: Removing proximity drops fulfillment from {r_np_f['candidate_mean']*100:.1f}% to {r_np_f['baseline_mean']*100:.1f}% under M1 and increases contacts per fulfillment from {r_np_c['candidate_mean']:.1f} to {r_np_c['baseline_mean']:.1f}.")
+        lines.append(f"2. **Responsiveness Delivers Significant Lift**: In S7, adding historical responsiveness increases fulfillment from {r_nr_f['baseline_mean']*100:.1f}% to {r_nr_f['candidate_mean']*100:.1f}% and reduces contacts from {r_nr_c['baseline_mean']:.1f} to {r_nr_c['candidate_mean']:.1f} under M1.")
         lines.append("3. **Dynamic Urgency Profiles**: The difference between dynamic profiles and a single average profile was statistically indistinguishable under uniform synthetic request distributions (`NO_MEANINGFUL_DIFFERENCE`), indicating urgency profiles act primarily as policy steering rather than raw statistical optimizers.")
         lines.append("")
         lines.append("---")
         lines.append("")
 
     # 3. E3
-    df3 = load_csv("results/e3-final/e3_statistical_summary.csv")
     if df3 is not None:
         lines.append("## 3. Experiment E3 — Scarcity Sweep & Rarity Weighting (Claim C3)")
         lines.append("")
@@ -132,16 +181,20 @@ def main():
             b_val = f"{r['baseline_mean']:.4f}" if "waste" in r["metric"] else f"{r['baseline_mean']:.3f}"
             hl_fmt = f"{r['hodges_lehmann_shift']:+.4f}" if "waste" in r["metric"] else f"{r['hodges_lehmann_shift']:+.3f}"
             lines.append(f"| {slice_name} | {r['response_model']} | {r['metric']} | {c_val} | {b_val} | {hl_fmt} | {r['cliffs_delta']:+.2f} | **{r['decision']}** |")
+
+        w_1x = df3[(df3["experiment"] == "E3_1.0X") & (df3["response_model"] == "M1") & (df3["metric"] == "rare_type_waste_rate")].iloc[0]
+        w_3x = df3[(df3["experiment"] == "E3_3.0X") & (df3["response_model"] == "M1") & (df3["metric"] == "rare_type_waste_rate")].iloc[0]
+        c_3x = df3[(df3["experiment"] == "E3_3.0X") & (df3["response_model"] == "M1") & (df3["metric"] == "common_request_fulfillment")].iloc[0]
+
         lines.append("")
         lines.append("### Key Scarcity Findings")
-        lines.append("- **Near-Zero Rare-Type Waste**: Rarity weighting virtually eliminates rare blood waste (reducing waste rates from 48.1% to 0.3% under M1 1.0X, and from 18.0% to 0.0% under M1 3.0X).")
-        lines.append("- **Preservation of Common Fulfillment**: Common request fulfillment is preserved or slightly improved across all multipliers (e.g. 51.9% vs 48.9% under 3.0X M1).")
+        lines.append(f"- **Near-Zero Rare-Type Waste**: Rarity weighting virtually eliminates rare blood waste (reducing waste rates from {w_1x['baseline_mean']*100:.1f}% to {w_1x['candidate_mean']*100:.2f}% under M1 1.0X, and from {w_3x['baseline_mean']*100:.1f}% to {w_3x['candidate_mean']*100:.2f}% under M1 3.0X).")
+        lines.append(f"- **Preservation of Common Fulfillment**: Common request fulfillment is preserved or improved across all multipliers (e.g. {c_3x['candidate_mean']*100:.1f}% vs {c_3x['baseline_mean']*100:.1f}% under 3.0X M1).")
         lines.append("")
         lines.append("---")
         lines.append("")
 
     # 4. E4
-    df4 = load_csv("results/e4-final/e4_statistical_summary.csv")
     if df4 is not None:
         lines.append("## 4. Experiment E4 — Tier-0 Inventory Sweep & Avoided Contacts (Claim C1)")
         lines.append("")
@@ -156,20 +209,25 @@ def main():
             b_val = f"{r['baseline_mean']:.3f}" if "share" in r["metric"] or "fulfillment" in r["metric"] else f"{r['baseline_mean']:.1f}"
             hl_fmt = f"{r['hodges_lehmann_shift']:+.3f}" if "share" in r["metric"] or "fulfillment" in r["metric"] else f"{r['hodges_lehmann_shift']:+.1f}"
             lines.append(f"| {slice_name} | {r['response_model']} | {r['metric']} | {c_val} | {b_val} | {hl_fmt} | {r['cliffs_delta']:+.2f} | **{r['decision']}** |")
+
+        t0_share_m1 = df4[(df4["experiment"] == "E4_100PCT") & (df4["response_model"] == "M1") & (df4["metric"] == "tier0_resolved_share")].iloc[0]["candidate_mean"]
+        t0_avoided_m1 = df4[(df4["experiment"] == "E4_100PCT") & (df4["response_model"] == "M1") & (df4["metric"] == "donor_contacts_avoided")].iloc[0]["candidate_mean"]
+        t0_avoided_m2 = df4[(df4["experiment"] == "E4_100PCT") & (df4["response_model"] == "M2") & (df4["metric"] == "donor_contacts_avoided")].iloc[0]["candidate_mean"]
+        t0_avoided_m3 = df4[(df4["experiment"] == "E4_100PCT") & (df4["response_model"] == "M3") & (df4["metric"] == "donor_contacts_avoided")].iloc[0]["candidate_mean"]
+
         lines.append("")
         lines.append("### Key Tier-0 Findings")
-        lines.append("- **Substantial Donor Mobilization Relief**: At 100% inventory capacity, approximately 30.8% of all blood requests are resolved instantly from available stock without notifying a single donor.")
-        lines.append("- **Avoided Outreach**: Over 1,500 unnecessary donor notifications are eliminated per 30-day period under full inventory availability.")
+        lines.append(f"- **Substantial Donor Mobilization Relief**: At 100% inventory capacity, {t0_share_m1*100:.1f}% of all blood requests are resolved instantly from available stock without notifying a single donor.")
+        lines.append(f"- **Avoided Outreach**: {t0_avoided_m1:,.1f} unnecessary donor notifications are eliminated per 30-day period under M1 ({t0_avoided_m2:,.1f} under M2; {t0_avoided_m3:,.1f} under M3) at 100% inventory availability.")
         lines.append("")
         lines.append("---")
         lines.append("")
 
     # 5. E5
-    df5 = load_csv("results/e5-final/e5_statistical_summary.csv")
     if df5 is not None:
         lines.append("## 5. Experiment E5 — Fallback Re-ranking & Attempt Budget Sweep (Claim C4)")
         lines.append("")
-        lines.append("Evaluates the impact of sequential fallback re-ranking and attempt budget constraints $B \\in \\{1, 5, 10, 15, 20\\}$ (where $B=1$ represents Fallback OFF: single outreach attempt, no fallback re-ranking upon decline or timeout).")
+        lines.append("Evaluates the impact of sequential fallback re-ranking and attempt budget constraints $B \\in \\{1, 5, 10, 15, 20\\}$ (where $B=1$ represents Fallback OFF: single outreach attempt, no fallback re-ranking upon decline or timeout). Note that E5 varies the attempt budget jointly with fallback; budget-controlled parallel vs sequential comparison is evaluated in E5B (see `docs/DEVIATIONS.md`).")
         lines.append("")
         lines.append("| Budget | Model | Metric | Fallback ON | Fallback OFF | HL Shift | Cliff's $d$ | Holm $p$ | Decision |")
         lines.append("|---|---|---|---|---|---|---|---|---|")
@@ -181,16 +239,20 @@ def main():
             hl_fmt = f"{r['hodges_lehmann_shift']:+.3f}" if "fulfillment" in r["metric"] else f"{r['hodges_lehmann_shift']:+.1f}"
             p_fmt = "< 0.0001" if r["holm_p"] < 0.0001 else f"{r['holm_p']:.4f}"
             lines.append(f"| {b_label} | {r['response_model']} | {r['metric']} | {c_val} | {b_val} | {hl_fmt} | {r['cliffs_delta']:+.2f} | {p_fmt} | **{r['decision']}** |")
+
+        b1_m1 = df5[(df5["experiment"] == "E5_B1") & (df5["response_model"] == "M1") & (df5["metric"] == "fulfillment_within_deadline")].iloc[0]["baseline_mean"]
+        b10_m1 = df5[(df5["experiment"] == "E5_B10") & (df5["response_model"] == "M1") & (df5["metric"] == "fulfillment_within_deadline")].iloc[0]["candidate_mean"]
+        b20_m1 = df5[(df5["experiment"] == "E5_B20") & (df5["response_model"] == "M1") & (df5["metric"] == "fulfillment_within_deadline")].iloc[0]["candidate_mean"]
+
         lines.append("")
         lines.append("### Key Fallback Insights")
-        lines.append("- **Essential Role of Fallback**: At single attempt ($B=1$), fulfillment is constrained to ~5% because individual donor response probabilities are bounded (P-18: 0.15–0.45). Sequential fallback re-ranking with $B=10$ increases fulfillment dramatically to over 45%, resolving hundreds of requests.")
-        lines.append("- **Diminishing Returns Above Budget 10**: Expanding the budget from 10 to 20 yields diminishing marginal gains as available eligible, uncontacted donors within the radius deplete.")
+        lines.append(f"- **Essential Role of Fallback**: At single attempt ($B=1$), fulfillment under M1 is {b1_m1*100:.1f}% because individual donor first-contact acceptance probabilities are bounded (mean 0.30, range 0.10–0.50 per P-14). Sequential fallback re-ranking with $B=10$ increases fulfillment to {b10_m1*100:.1f}% under M1.")
+        lines.append(f"- **Diminishing Returns Above Budget 10**: Expanding the budget from 10 ({b10_m1*100:.1f}% under M1) to 20 ({b20_m1*100:.1f}% under M1) yields smaller marginal gains as eligible uncontacted donors within the local radius deplete.")
         lines.append("")
         lines.append("---")
         lines.append("")
 
     # 6. E6
-    df6 = load_csv("results/e6-final/e6_statistical_summary.csv")
     if df6 is not None:
         lines.append("## 6. Experiment E6 — Weight Sensitivity & Urgency Comparison (Claim C2)")
         lines.append("")
@@ -208,17 +270,14 @@ def main():
             lines.append(f"| {r['response_model']} | {comp_name} | {r['metric']} | {c_val} | {b_val} | {hl_fmt} | {r['cliffs_delta']:+.2f} | {p_fmt} | **{r['decision']}** |")
         lines.append("")
         lines.append("### Key Sensitivity Insights")
-        lines.append("- **Weight Perturbation Robustness**: Bounded $\\pm 0.10$ perturbations around the default weights do not cause catastrophic performance collapse, confirming stability.")
+        lines.append("- **Weight Perturbation Robustness**: Bounded $\\pm 0.10$ perturbations around the default weights show `NO_MEANINGFUL_DIFFERENCE` across all 27 reported comparisons, confirming stability.")
         lines.append("- **Urgency Policy Role**: The single profile comparison confirms that urgency profiles primarily implement policy differentiation rather than raw statistical optimization under uniform request models.")
         lines.append("")
         lines.append("---")
         lines.append("")
 
     # 7. E7
-    e7_summary_path = "results/e7-reporting-v2/e7_summary.json"
-    if os.path.exists(e7_summary_path):
-        with open(e7_summary_path) as f:
-            e7 = json.load(f)
+    if e7 is not None:
         lines.append("## 7. Experiment E7 — Explanation Faithfulness Verification (Claim C5)")
         lines.append("")
         lines.append("Verifies that human-readable explanations faithfully reflect the exact underlying mathematical scores:")
@@ -230,7 +289,6 @@ def main():
         lines.append("")
 
     # 8. E8
-    df8 = load_csv("results/e8-sustained/e8_scalability.csv")
     if df8 is not None:
         lines.append("## 8. Experiment E8 — Engine Scalability & Latency Benchmark (Claim C7)")
         lines.append("")
@@ -239,10 +297,10 @@ def main():
         lines.append("| Pool Size | Concurrency | Mean Latency (ms) | p50 Latency (ms) | p95 Latency (ms) | p99 Latency (ms) | Throughput (req/s) |")
         lines.append("|---|---|---|---|---|---|---|")
         for _, r in df8.iterrows():
-            lines.append(f"| {r['donor_pool_size']:,} | {r['concurrency']} | {r['mean_latency_ms']:.2f} | {r['p50_latency_ms']:.2f} | {r['p95_latency_ms']:.2f} | {r['p99_latency_ms']:.2f} | {r['throughput_req_per_sec']:.1f} |")
+            lines.append(f"| {int(r['donor_pool_size']):,} | {int(r['concurrency'])} | {r['mean_latency_ms']:.2f} | {r['p50_latency_ms']:.2f} | {r['p95_latency_ms']:.2f} | {r['p99_latency_ms']:.2f} | {r['throughput_req_per_sec']:.1f} |")
         lines.append("")
         lines.append("### Key Scalability Insights")
-        lines.append(f"- **Sub-Millisecond Baseline**: Single-request ranking across 1,000 donors achieves mean latency of {df8[(df8['donor_pool_size']==1000)&(df8['concurrency']==1)].iloc[0]['mean_latency_ms']:.2f} ms.")
+        lines.append(f"- **Low-Latency Baseline**: Single-request ranking across 1,000 donors achieves mean latency of {df8[(df8['donor_pool_size']==1000)&(df8['concurrency']==1)].iloc[0]['mean_latency_ms']:.2f} ms.")
         lines.append(f"- **High-Throughput Concurrency**: Under concurrent load, the engine sustains up to {df8['throughput_req_per_sec'].max():.1f} req/s.")
         lines.append(f"- **Large-Scale Bound**: Even with 50,000 active donors and 100 concurrent requests, p95 latency remains bounded at {df8[(df8['donor_pool_size']==50000)&(df8['concurrency']==100)].iloc[0]['p95_latency_ms']:.2f} ms.")
         lines.append("")
@@ -253,7 +311,7 @@ def main():
     lines.append("## 9. Phase 6 Scope and Future Work")
     lines.append("")
     lines.append("### Experiments E9 and E10")
-    lines.append("- **E9 (NLP Intake)**: Correctly excluded from Phase 6 (pre-registered scope for Phase 8).")
+    lines.append("- **E9 (NLP Intake)**: Evaluated separately on labeled free-text set (see `scripts/evaluate_e9.py`).")
     lines.append("- **E10 (Hungarian Solver Comparison)**: Explicitly prohibited by project architecture rules (no Hungarian / max-weight solver).")
     lines.append("")
     lines.append("---")
@@ -266,6 +324,7 @@ def main():
     with open(SUMMARY_PATH, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
     print(f"Generated {SUMMARY_PATH}")
+
 
 if __name__ == "__main__":
     main()
