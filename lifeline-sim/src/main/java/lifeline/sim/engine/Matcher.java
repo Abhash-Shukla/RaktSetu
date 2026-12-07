@@ -43,4 +43,30 @@ public interface Matcher {
     ) {
         return selectNextCandidate(request, eligiblePool, alreadyContacted);
     }
+
+    /**
+     * Selects up to {@code topB} candidates in a single ranking pass (used by parallel top-B outreach).
+     */
+    default List<String> selectTopCandidates(
+        BloodRequest request,
+        List<DonorSnapshot> eligiblePool,
+        Set<String> alreadyContacted,
+        java.time.Instant currentTime,
+        int topB
+    ) {
+        if (topB <= 0) {
+            return List.of();
+        }
+        java.util.List<String> selected = new java.util.ArrayList<>();
+        java.util.Set<String> excluded = new java.util.HashSet<>(alreadyContacted);
+        for (int i = 0; i < topB; i++) {
+            Optional<String> next = selectNextCandidate(request, eligiblePool, excluded, currentTime);
+            if (next.isEmpty()) {
+                break;
+            }
+            selected.add(next.get());
+            excluded.add(next.get());
+        }
+        return java.util.Collections.unmodifiableList(selected);
+    }
 }
