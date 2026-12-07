@@ -9,19 +9,29 @@ import lifeline.api.model.UserEntity;
 import lifeline.api.repository.DonorProfileRepository;
 import lifeline.api.repository.UserRepository;
 import lifeline.api.security.JwtTokenProvider;
+import lifeline.api.security.SlidingRateLimiter;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
 @Service
 public class AuthService {
+
+    public static final int DEFAULT_LOGIN_RATE_LIMIT_PER_MINUTE = 10;
 
     private final UserRepository userRepository;
     private final DonorProfileRepository donorProfileRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider tokenProvider;
     private final AuditService auditService;
+    private final int loginRateLimitPerMinute;
+    private final Map<String, SlidingRateLimiter> loginRateLimiters = new ConcurrentHashMap<>();
 
     public AuthService(
         UserRepository userRepository,
@@ -30,15 +40,30 @@ public class AuthService {
         JwtTokenProvider tokenProvider,
         AuditService auditService
     ) {
+        this(userRepository, donorProfileRepository, passwordEncoder, tokenProvider, auditService, DEFAULT_LOGIN_RATE_LIMIT_PER_MINUTE);
+    }
+
+    @Autowired
+    public AuthService(
+        UserRepository userRepository,
+        DonorProfileRepository donorProfileRepository,
+        PasswordEncoder passwordEncoder,
+        JwtTokenProvider tokenProvider,
+        AuditService auditService,
+        @Value("${lifeline.security.login-rate-limit-per-minute:10}") int loginRateLimitPerMinute
+    ) {
         this.userRepository = userRepository;
         this.donorProfileRepository = donorProfileRepository;
         this.passwordEncoder = passwordEncoder;
         this.tokenProvider = tokenProvider;
         this.auditService = auditService;
+        this.loginRateLimitPerMinute = loginRateLimitPerMinute;
     }
 
     @Transactional
     public AuthResponse login(AuthRequest request, String ipAddress) {
+        checkLoginRateLimit(ipAddress);
+
         UserEntity user = userRepository.findByUsername(request.username())
             .or(() -> userRepository.findByEmail(request.username()))
             .orElseThrow(() -> new BadCredentialsException("Invalid username or password"));
@@ -86,5 +111,13 @@ public class AuthService {
 
         String token = tokenProvider.generateToken(user.getUsername(), Role.DONOR.name());
         return new AuthResponse(token, user.getUsername(), user.getEmail(), Role.DONOR.name());
+    }
+
+    private void checkLoginRateLimit(String ipAddress) {
+        String key = (ipAddress == null || ipAddress.isBlank()) ? "DEFAULT" : ipAddress;
+        SlidingRateLimiter limiter = loginRateLimiters.computeIfAbsent(key, k -> new SlidingRateLimiter(loginRateLimitPerMinute));
+        if (!limiter.tryAcquire()) {
+            throw new IllegalStateException("Rate limit exceeded for login attempts. Please try again in 1 minute.");
+        }
     }
 }
