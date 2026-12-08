@@ -27,7 +27,8 @@ def main():
     run_step("Generating LaTeX Tables", "python scripts/generate_latex_tables.py")
     run_step("Generating Publication-Quality PDF Figures", "python scripts/generate_pdf_figures.py")
     run_step("Generating Phase 6b Calibration & Addendum Reports", "python scripts/generate_phase6b_reports.py")
-    run_step("Checking Markdown / Table / CSV Alignment", "python scripts/check_alignment.py")
+    run_step("Generating IEEE Paper Draft & Claims/Limitations Summary", "python scripts/generate_paper.py")
+    run_step("Checking Markdown / LaTeX / CSV Alignment", "python scripts/check_alignment.py")
 
     print("\n========================================================")
     print("SUCCESS: All research artifacts regenerated and alignment-verified!")

@@ -59,10 +59,10 @@ def check_phase6_summary():
     with open(path, encoding="utf-8") as f:
         text = f.read()
 
-    # Forbidden known errors from pre-fix version
-    for bad in ["30.8%", "1,500+", "P-18: 0.15", "HL Shift: -0.220", "HL Shift: -0.162"]:
+    # Forbidden known errors from pre-fix version or unrevised overclaims
+    for bad in ["30.8%", "1,500+", "P-18: 0.15", "HL Shift: -0.220", "HL Shift: -0.162", "S6 outperforms S0-S5 under M1 & M2"]:
         if bad in text:
-            err(f"{path} contains known erroneous text: '{bad}'")
+            err(f"{path} contains known erroneous or stale text: '{bad}'")
 
     df1 = pd.read_csv("results/e1-final/e1_statistical_summary.csv")
     df2 = pd.read_csv("results/e2-final/e2_statistical_summary.csv")
@@ -277,17 +277,81 @@ def check_phase6b_addendum():
                 err(f"Addendum row not found in statistical CSVs: {r}")
                 continue
             row = sub.iloc[0]
-            is_rate = any(k in r["Metric"] for k in ["fulfillment", "share", "waste"])
+            is_rate = any(k in r["Metric"] for k in ["fulfillment", "share", "waste", "unfulfilled", "gini"])
             tol = 0.002 if is_rate else 0.15
             check_close(first_float(r["Candidate Mean [95% CI]"]), row["candidate_mean"], tol, f"Addendum cand {r}")
             check_close(first_float(r["Baseline Mean [95% CI]"]), row["baseline_mean"], tol, f"Addendum base {r}")
             check_close(first_float(r["HL Shift"]), row["hodges_lehmann_shift"], tol, f"Addendum HL {r}")
 
 
+def check_latex_and_paper():
+    tex_tables = [
+        "docs/phase6/tables/table_e1_main.tex",
+        "docs/phase6/tables/table_e2_ablation.tex",
+        "docs/phase6/tables/table_e3_scarcity.tex",
+        "docs/phase6/tables/table_e4_inventory.tex",
+        "docs/phase6/tables/table_e5_fallback.tex",
+        "docs/phase6/tables/table_e6_sensitivity.tex",
+        "docs/phase6/tables/table_e7_faithfulness.tex",
+        "docs/phase6/tables/table_e8_scalability.tex",
+        "docs/phase6b/tables/table_cal_lift.tex",
+        "docs/phase6b/tables/table_s5b_comparison.tex",
+        "docs/phase6b/tables/table_e5b_parallel.tex",
+        "docs/phase6b/tables/table_e11_half_distance.tex",
+        "docs/phase6b/tables/table_e12_tiebreak.tex",
+        "docs/phase6b/tables/table_e3b_rarity_variants.tex",
+        "docs/phase6b/tables/table_claims_revised.tex",
+    ]
+    for p in tex_tables:
+        if not os.path.exists(p) or os.path.getsize(p) < 50:
+            err(f"Missing or empty LaTeX table: {p}")
+
+    # Spot-check Phase 6b CAL and E12 LaTeX table values against CSVs
+    cal_df = pd.read_csv("results/cal-final/cal_summary.csv")
+    if os.path.exists("docs/phase6b/tables/table_cal_lift.tex"):
+        with open("docs/phase6b/tables/table_cal_lift.tex", encoding="utf-8") as f:
+            cal_tex = f.read()
+        for _, r in cal_df.iterrows():
+            expected_lift = f"{r['lift']:.3f}x"
+            if expected_lift not in cal_tex:
+                err(f"table_cal_lift.tex missing lift {expected_lift} for {r['response_model']} {r['system']}")
+
+    # Check paper outputs and asset links
+    paper_tex_path = "docs/paper/lifeline_paper.tex"
+    paper_md_path = "docs/paper/paper_claims_and_limitations.md"
+    for path in [paper_tex_path, paper_md_path]:
+        if not os.path.exists(path):
+            err(f"Missing paper artifact: {path}")
+            return
+        with open(path, encoding="utf-8") as f:
+            txt = f.read()
+        for bad in ["30.8%", "1,500+", "P-18", "TODO(placeholder)"]:
+            if bad in txt:
+                err(f"{path} contains stale/erroneous token '{bad}'")
+
+    with open(paper_tex_path, encoding="utf-8") as f:
+        ptex = f.read()
+    for rel in re.findall(r"\\(?:input|includegraphics(?:\[[^\]]*\])?)\{([^}]+)\}", ptex):
+        resolved = os.path.normpath(os.path.join("docs/paper", rel))
+        if not os.path.exists(resolved):
+            err(f"lifeline_paper.tex references missing asset: {rel} -> {resolved}")
+
+    # Verify key numeric claims in lifeline_paper.tex match CSVs
+    df4 = pd.read_csv("results/e4-final/e4_statistical_summary.csv")
+    t0_sh = df4[(df4["experiment"] == "E4_100PCT") & (df4["response_model"] == "M1") & (df4["metric"] == "tier0_resolved_share")].iloc[0]["candidate_mean"] * 100
+    if f"{t0_sh:.1f}\\%" not in ptex:
+        err(f"lifeline_paper.tex missing Tier-0 M1 resolved share {t0_sh:.1f}\\%")
+    s5b_val = pd.read_csv("results/s5b-final/s5b_validation_metrics.csv")
+    auc_m1 = s5b_val[s5b_val["response_model"] == "M1"]["validation_auc"].mean()
+    if f"{auc_m1:.4f}" not in ptex:
+        err(f"lifeline_paper.tex missing S5B M1 validation AUC {auc_m1:.4f}")
+
+
 def main():
     check_phase6_summary()
     check_phase6b_calibration()
     check_phase6b_addendum()
+    check_latex_and_paper()
 
     if ERRORS:
         print("ALIGNMENT CHECK FAILED:")

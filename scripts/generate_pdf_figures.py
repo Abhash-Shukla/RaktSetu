@@ -15,7 +15,9 @@ from reportlab.graphics import renderPDF
 from reportlab.lib import colors
 
 FIG_DIR = "docs/phase6/figures"
+FIG_DIR_6B = "docs/phase6b/figures"
 os.makedirs(FIG_DIR, exist_ok=True)
+os.makedirs(FIG_DIR_6B, exist_ok=True)
 
 # LifeLine IEEE Palette
 PRIMARY_COLOR = colors.HexColor("#1A365D")   # Deep Navy
@@ -529,6 +531,290 @@ def generate_e8_figure():
     renderPDF.drawToFile(d, out_file)
     print(f"Generated {out_file}")
 
+def generate_cal_figure():
+    path = "results/cal-final/cal_summary.csv"
+    if not os.path.exists(path):
+        return
+    df = pd.read_csv(path)
+    models = ["M1", "M2", "M3"]
+    systems = ["S4", "S5B"]
+    palette = [ACCENT_ORANGE, ACCENT_BLUE]
+
+    d = Drawing(650, 320)
+    d.add(String(325, 295, "Figure 9: Calibration Lift vs. Wu et al. (2022) Reference Range (CAL)",
+                 textAnchor="middle", fontName="Helvetica-Bold", fontSize=12, fillColor=PRIMARY_COLOR))
+    d.add(String(325, 280, "Oracle Top-1 Acceptance Prob / Eligible Pool Mean Across M1-M3 (Un-tuned, Seeds 1-30)",
+                 textAnchor="middle", fontName="Helvetica", fontSize=9, fillColor=TEXT_DARK))
+
+    chart_x, chart_y, chart_w, chart_h = 70, 60, 520, 190
+    draw_chart_axes(d, chart_x, chart_y, chart_w, chart_h, x_label="Response Model", y_label="Calibration Lift (0x - 8x)")
+    # Shaded 1.25x - 2.00x reference band
+    band_y1 = chart_y + (1.25 / 8.0) * chart_h
+    band_h = ((2.00 - 1.25) / 8.0) * chart_h
+    d.add(Rect(chart_x, band_y1, chart_w, band_h, fillColor=colors.HexColor("#C6F6D5"), strokeColor=ACCENT_GREEN, strokeWidth=0.6))
+
+    for y_val in [1, 2, 4, 6, 8]:
+        y_pos = chart_y + (y_val / 8.0) * chart_h
+        d.add(Line(chart_x, y_pos, chart_x + chart_w, y_pos, strokeColor=colors.HexColor("#E2E8F0"), strokeWidth=0.8))
+        d.add(String(chart_x - 8, y_pos - 3, f"{y_val}x", textAnchor="end", fontName="Helvetica", fontSize=8, fillColor=TEXT_DARK))
+
+    model_w = chart_w / len(models)
+    bar_w = (model_w * 0.65) / len(systems)
+    for mi, m in enumerate(models):
+        mx = chart_x + mi * model_w + model_w * 0.175
+        d.add(String(chart_x + (mi + 0.5) * model_w, chart_y - 14, f"Model {m}", textAnchor="middle", fontName="Helvetica-Bold", fontSize=9, fillColor=PRIMARY_COLOR))
+        for si, sys_id in enumerate(systems):
+            sub = df[(df["response_model"] == m) & (df["system"] == sys_id)]
+            if not sub.empty:
+                val = float(sub.iloc[0]["lift"])
+                bx = mx + si * bar_w
+                bh = (val / 8.0) * chart_h
+                d.add(Rect(bx, chart_y, bar_w - 3, bh, fillColor=palette[si], strokeColor=palette[si]))
+                d.add(String(bx + bar_w / 2.0 - 1.5, chart_y + bh + 4, f"{val:.2f}x", textAnchor="middle", fontName="Helvetica-Bold", fontSize=7.5, fillColor=TEXT_DARK))
+
+    d.add(Rect(chart_x + 40, 20, 10, 10, fillColor=ACCENT_ORANGE, strokeColor=ACCENT_ORANGE))
+    d.add(String(chart_x + 54, 21, "S4 (Response History)", fontName="Helvetica", fontSize=8, fillColor=TEXT_DARK))
+    d.add(Rect(chart_x + 175, 20, 10, 10, fillColor=ACCENT_BLUE, strokeColor=ACCENT_BLUE))
+    d.add(String(chart_x + 189, 21, "S5B (Learned Ranker)", fontName="Helvetica", fontSize=8, fillColor=TEXT_DARK))
+    d.add(Rect(chart_x + 315, 20, 10, 10, fillColor=colors.HexColor("#C6F6D5"), strokeColor=ACCENT_GREEN))
+    d.add(String(chart_x + 329, 21, "Wu et al. 1.25x-2.00x Ref", fontName="Helvetica", fontSize=8, fillColor=TEXT_DARK))
+
+    out_file = os.path.join(FIG_DIR_6B, "figure_cal_s5b_lift.pdf")
+    renderPDF.drawToFile(d, out_file)
+    print(f"Generated {out_file}")
+
+
+def generate_s5b_figure():
+    path = "results/s5b-final/s5b_results.csv"
+    if not os.path.exists(path):
+        return
+    df = pd.read_csv(path)
+    sub = df[df["metric"] == "fulfillment_within_deadline"]
+    mean_df = sub.groupby(["response_model", "system"])["value"].mean().unstack()
+    systems = ["S5A", "S5B", "S6", "S7"]
+    labels = ["S5A (Prior S5)", "S5B (Req-Cond)", "S6 (Locked)", "S7 (+Resp)"]
+    palette = [colors.HexColor("#48BB78"), SECONDARY_COLOR, ACCENT_BLUE, colors.HexColor("#9F7AEA")]
+    models = ["M1", "M2", "M3"]
+
+    d = Drawing(650, 320)
+    d.add(String(325, 295, "Figure 10: S5B Request-Conditional Ranker vs. S5A, S6, and S7 (Seeds 1-30)",
+                 textAnchor="middle", fontName="Helvetica-Bold", fontSize=12, fillColor=PRIMARY_COLOR))
+    d.add(String(325, 280, "Fulfillment Within Deadline Across Response Models M1-M3",
+                 textAnchor="middle", fontName="Helvetica", fontSize=9, fillColor=TEXT_DARK))
+
+    chart_x, chart_y, chart_w, chart_h = 70, 60, 520, 190
+    draw_chart_axes(d, chart_x, chart_y, chart_w, chart_h, x_label="Response Model", y_label="Fulfillment Rate (0.0 - 1.0)")
+    for y_val in [0.2, 0.4, 0.6, 0.8, 1.0]:
+        y_pos = chart_y + y_val * chart_h
+        d.add(Line(chart_x, y_pos, chart_x + chart_w, y_pos, strokeColor=colors.HexColor("#E2E8F0"), strokeWidth=0.8))
+        d.add(String(chart_x - 8, y_pos - 3, f"{y_val:.1f}", textAnchor="end", fontName="Helvetica", fontSize=8, fillColor=TEXT_DARK))
+
+    model_w = chart_w / len(models)
+    bar_w = (model_w * 0.75) / len(systems)
+    for mi, m in enumerate(models):
+        mx = chart_x + mi * model_w + model_w * 0.125
+        d.add(String(chart_x + (mi + 0.5) * model_w, chart_y - 14, f"Model {m}", textAnchor="middle", fontName="Helvetica-Bold", fontSize=9, fillColor=PRIMARY_COLOR))
+        for si, sys_id in enumerate(systems):
+            if sys_id in mean_df.columns:
+                val = float(mean_df.loc[m, sys_id])
+                bx = mx + si * bar_w
+                d.add(Rect(bx, chart_y, bar_w - 2, val * chart_h, fillColor=palette[si], strokeColor=palette[si]))
+
+    for si, lbl in enumerate(labels):
+        lx = chart_x + 30 + si * 125
+        d.add(Rect(lx, 20, 10, 10, fillColor=palette[si], strokeColor=palette[si]))
+        d.add(String(lx + 13, 21, lbl, fontName="Helvetica", fontSize=8, fillColor=TEXT_DARK))
+
+    out_file = os.path.join(FIG_DIR_6B, "figure_s5b_vs_lifeline.pdf")
+    renderPDF.drawToFile(d, out_file)
+    print(f"Generated {out_file}")
+
+
+def generate_e5b_figure():
+    path = "results/e5b-final/e5b_results.csv"
+    if not os.path.exists(path):
+        return
+    df = pd.read_csv(path)
+    sub = df[df["metric"] == "time_to_fulfill_median_minutes"]
+    mean_df = sub.groupby(["experiment", "response_model", "system"])["value"].mean()
+    slices = ["E5B_B5", "E5B_B10"]
+    models = ["M1", "M2", "M3"]
+
+    d = Drawing(650, 320)
+    d.add(String(325, 295, "Figure 11: Experiment E5B — Sequential Fallback vs. Top-B Parallel Median Latency",
+                 textAnchor="middle", fontName="Helvetica-Bold", fontSize=12, fillColor=PRIMARY_COLOR))
+    d.add(String(325, 280, "Median Time to Fulfill (Minutes) Across Matched Budgets B in {5, 10} (Seeds 1-30)",
+                 textAnchor="middle", fontName="Helvetica", fontSize=9, fillColor=TEXT_DARK))
+
+    chart_x, chart_y, chart_w, chart_h = 70, 60, 520, 190
+    draw_chart_axes(d, chart_x, chart_y, chart_w, chart_h, x_label="Budget and Response Model", y_label="Median Time to Fulfill (0 - 200 min)")
+    for y_val in [50, 100, 150, 200]:
+        y_pos = chart_y + (y_val / 200.0) * chart_h
+        d.add(Line(chart_x, y_pos, chart_x + chart_w, y_pos, strokeColor=colors.HexColor("#E2E8F0"), strokeWidth=0.8))
+        d.add(String(chart_x - 8, y_pos - 3, f"{y_val}", textAnchor="end", fontName="Helvetica", fontSize=8, fillColor=TEXT_DARK))
+
+    groups = [(s, m) for s in slices for m in models]
+    grp_w = chart_w / len(groups)
+    bar_w = (grp_w * 0.70) / 2.0
+    for gi, (s, m) in enumerate(groups):
+        gx = chart_x + gi * grp_w + grp_w * 0.15
+        lbl = s.replace("E5B_", "") + f" {m}"
+        d.add(String(chart_x + (gi + 0.5) * grp_w, chart_y - 14, lbl, textAnchor="middle", fontName="Helvetica-Bold", fontSize=8, fillColor=PRIMARY_COLOR))
+        v_seq = float(mean_df.get((s, m, "S6"), 0.0))
+        v_par = float(mean_df.get((s, m, "S6_TOPB_PARALLEL"), 0.0))
+        d.add(Rect(gx, chart_y, bar_w - 2, (v_seq / 200.0) * chart_h, fillColor=ACCENT_BLUE, strokeColor=ACCENT_BLUE))
+        d.add(Rect(gx + bar_w, chart_y, bar_w - 2, (v_par / 200.0) * chart_h, fillColor=ACCENT_GREEN, strokeColor=ACCENT_GREEN))
+
+    d.add(Rect(chart_x + 120, 20, 10, 10, fillColor=ACCENT_BLUE, strokeColor=ACCENT_BLUE))
+    d.add(String(chart_x + 134, 21, "S6 (Sequential Fallback)", fontName="Helvetica", fontSize=8, fillColor=TEXT_DARK))
+    d.add(Rect(chart_x + 290, 20, 10, 10, fillColor=ACCENT_GREEN, strokeColor=ACCENT_GREEN))
+    d.add(String(chart_x + 304, 21, "S6_TOPB_PARALLEL (Parallel Top-B)", fontName="Helvetica", fontSize=8, fillColor=TEXT_DARK))
+
+    out_file = os.path.join(FIG_DIR_6B, "figure_e5b_sequential_vs_parallel.pdf")
+    renderPDF.drawToFile(d, out_file)
+    print(f"Generated {out_file}")
+
+
+def generate_e11_figure():
+    path = "results/e11-final/e11_results.csv"
+    if not os.path.exists(path):
+        return
+    df = pd.read_csv(path)
+    sub = df[df["metric"] == "fulfillment_within_deadline"]
+    mean_df = sub.groupby(["experiment", "response_model", "system"])["value"].mean()
+    slices = ["E11_5KM", "E11_10KM", "E11_20KM", "E11_40KM"]
+    km_labels = ["5 km", "10 km", "20 km", "40 km"]
+
+    d = Drawing(650, 320)
+    d.add(String(325, 295, "Figure 12: Experiment E11 — Proximity Half-Distance Sweep (5-40 km)",
+                 textAnchor="middle", fontName="Helvetica-Bold", fontSize=12, fillColor=PRIMARY_COLOR))
+    d.add(String(325, 280, "S6 and S7 Fulfillment Sensitivity Across Half-Distances Under Model M3 vs. E1 S4",
+                 textAnchor="middle", fontName="Helvetica", fontSize=9, fillColor=TEXT_DARK))
+
+    chart_x, chart_y, chart_w, chart_h = 70, 60, 520, 190
+    draw_chart_axes(d, chart_x, chart_y, chart_w, chart_h, x_label="Engine Proximity Half-Distance (M3 Stress Model)", y_label="Fulfillment Rate (0.0 - 1.0)")
+    for y_val in [0.2, 0.4, 0.6, 0.8, 1.0]:
+        y_pos = chart_y + y_val * chart_h
+        d.add(Line(chart_x, y_pos, chart_x + chart_w, y_pos, strokeColor=colors.HexColor("#E2E8F0"), strokeWidth=0.8))
+        d.add(String(chart_x - 8, y_pos - 3, f"{y_val:.1f}", textAnchor="end", fontName="Helvetica", fontSize=8, fillColor=TEXT_DARK))
+
+    grp_w = chart_w / len(slices)
+    bar_w = (grp_w * 0.75) / 3.0
+    systems = ["S6", "S7", "S4"]
+    palette = [ACCENT_BLUE, colors.HexColor("#9F7AEA"), ACCENT_ORANGE]
+    for si, s_name in enumerate(slices):
+        sx = chart_x + si * grp_w + grp_w * 0.125
+        d.add(String(chart_x + (si + 0.5) * grp_w, chart_y - 14, km_labels[si], textAnchor="middle", fontName="Helvetica-Bold", fontSize=9, fillColor=PRIMARY_COLOR))
+        for syi, sys_id in enumerate(systems):
+            val = float(mean_df.get((s_name, "M3", sys_id), 0.0))
+            bx = sx + syi * bar_w
+            d.add(Rect(bx, chart_y, bar_w - 2, val * chart_h, fillColor=palette[syi], strokeColor=palette[syi]))
+
+    for syi, lbl in enumerate(["S6 (Locked)", "S7 (+Resp)", "S4 (History E1 Ref)"]):
+        lx = chart_x + 90 + syi * 135
+        d.add(Rect(lx, 20, 10, 10, fillColor=palette[syi], strokeColor=palette[syi]))
+        d.add(String(lx + 13, 21, lbl, fontName="Helvetica", fontSize=8, fillColor=TEXT_DARK))
+
+    out_file = os.path.join(FIG_DIR_6B, "figure_e11_half_distance_sweep.pdf")
+    renderPDF.drawToFile(d, out_file)
+    print(f"Generated {out_file}")
+
+
+def generate_e12_figure():
+    path = "results/e12-final/e12_results.csv"
+    if not os.path.exists(path):
+        return
+    df = pd.read_csv(path)
+    metrics = ["donors_ever_contacted_share", "fulfillment_within_deadline"]
+    sub = df[df["metric"].isin(metrics)]
+    mean_df = sub.groupby(["response_model", "metric", "system"])["value"].mean()
+    models = ["M1", "M2", "M3"]
+
+    d = Drawing(650, 320)
+    d.add(String(325, 295, "Figure 13: Experiment E12 — Tie-Break Fairness and Fulfillment Impact (Seeds 1-30)",
+                 textAnchor="middle", fontName="Helvetica-Bold", fontSize=12, fillColor=PRIMARY_COLOR))
+    d.add(String(325, 280, "Donors Ever Contacted Share and Fulfillment Rate: DONOR_ID vs. LEAST_RECENTLY_CONTACTED",
+                 textAnchor="middle", fontName="Helvetica", fontSize=9, fillColor=TEXT_DARK))
+
+    chart_x, chart_y, chart_w, chart_h = 70, 60, 520, 190
+    draw_chart_axes(d, chart_x, chart_y, chart_w, chart_h, x_label="Response Model", y_label="Rate / Share (0.0 - 0.8)")
+    for y_val in [0.2, 0.4, 0.6, 0.8]:
+        y_pos = chart_y + (y_val / 0.8) * chart_h
+        d.add(Line(chart_x, y_pos, chart_x + chart_w, y_pos, strokeColor=colors.HexColor("#E2E8F0"), strokeWidth=0.8))
+        d.add(String(chart_x - 8, y_pos - 3, f"{y_val:.1f}", textAnchor="end", fontName="Helvetica", fontSize=8, fillColor=TEXT_DARK))
+
+    grp_w = chart_w / len(models)
+    bar_w = (grp_w * 0.75) / 4.0
+    series = [
+        ("donors_ever_contacted_share", "S6_DONOR_ID", GRAY_MID, "Contact Share (DONOR_ID)"),
+        ("donors_ever_contacted_share", "S6_LEAST_RECENTLY_CONTACTED", ACCENT_GREEN, "Contact Share (LRC)"),
+        ("fulfillment_within_deadline", "S6_DONOR_ID", ACCENT_ORANGE, "Fulfillment (DONOR_ID)"),
+        ("fulfillment_within_deadline", "S6_LEAST_RECENTLY_CONTACTED", ACCENT_BLUE, "Fulfillment (LRC)"),
+    ]
+    for mi, m in enumerate(models):
+        mx = chart_x + mi * grp_w + grp_w * 0.125
+        d.add(String(chart_x + (mi + 0.5) * grp_w, chart_y - 14, f"Model {m}", textAnchor="middle", fontName="Helvetica-Bold", fontSize=9, fillColor=PRIMARY_COLOR))
+        for si, (met, sys_id, col, _) in enumerate(series):
+            val = float(mean_df.get((m, met, sys_id), 0.0))
+            bx = mx + si * bar_w
+            d.add(Rect(bx, chart_y, bar_w - 2, (val / 0.8) * chart_h, fillColor=col, strokeColor=col))
+
+    for si, (_, _, col, lbl) in enumerate(series):
+        lx = chart_x + 15 + si * 135
+        d.add(Rect(lx, 20, 10, 10, fillColor=col, strokeColor=col))
+        d.add(String(lx + 12, 21, lbl, fontName="Helvetica", fontSize=7, fillColor=TEXT_DARK))
+
+    out_file = os.path.join(FIG_DIR_6B, "figure_e12_tiebreak_fairness.pdf")
+    renderPDF.drawToFile(d, out_file)
+    print(f"Generated {out_file}")
+
+
+def generate_e3b_figure():
+    path = "results/e3b-final/e3b_results.csv"
+    if not os.path.exists(path):
+        return
+    df = pd.read_csv(path)
+    sub = df[(df["response_model"] == "M1") & (df["metric"] == "rare_type_waste_rate")]
+    mean_df = sub.groupby(["experiment", "system"])["value"].mean().unstack()
+    slices = ["E3B_1.0X", "E3B_1.5X", "E3B_2.0X", "E3B_3.0X"]
+    mults = ["1.0X", "1.5X", "2.0X", "3.0X"]
+    variants = ["S6", "S6_EXACT_MATCH_ONLY", "S6_LOG_GRADIENT", "S6_NO_RARITY"]
+    palette = [ACCENT_BLUE, ACCENT_GREEN, colors.HexColor("#9F7AEA"), SECONDARY_COLOR]
+
+    d = Drawing(650, 320)
+    d.add(String(325, 295, "Figure 14: Experiment E3B — Rarity Penalty Variants Across Scarcity (M1)",
+                 textAnchor="middle", fontName="Helvetica-Bold", fontSize=12, fillColor=PRIMARY_COLOR))
+    d.add(String(325, 280, "Rare-Type Waste Rate Across Demand Multipliers (Seeds 1-30)",
+                 textAnchor="middle", fontName="Helvetica", fontSize=9, fillColor=TEXT_DARK))
+
+    chart_x, chart_y, chart_w, chart_h = 70, 60, 520, 190
+    draw_chart_axes(d, chart_x, chart_y, chart_w, chart_h, x_label="Rare Demand Multiplier", y_label="Rare-Type Waste Rate (0.0 - 0.6)")
+    for y_val in [0.1, 0.2, 0.3, 0.4, 0.5, 0.6]:
+        y_pos = chart_y + (y_val / 0.6) * chart_h
+        d.add(Line(chart_x, y_pos, chart_x + chart_w, y_pos, strokeColor=colors.HexColor("#E2E8F0"), strokeWidth=0.8))
+        d.add(String(chart_x - 8, y_pos - 3, f"{y_val:.1f}", textAnchor="end", fontName="Helvetica", fontSize=8, fillColor=TEXT_DARK))
+
+    grp_w = chart_w / len(slices)
+    bar_w = (grp_w * 0.75) / len(variants)
+    for si, s_name in enumerate(slices):
+        sx = chart_x + si * grp_w + grp_w * 0.125
+        d.add(String(chart_x + (si + 0.5) * grp_w, chart_y - 14, mults[si], textAnchor="middle", fontName="Helvetica-Bold", fontSize=9, fillColor=PRIMARY_COLOR))
+        for vi, var_id in enumerate(variants):
+            val = float(mean_df.loc[s_name, var_id]) if s_name in mean_df.index and var_id in mean_df.columns else 0.0
+            bx = sx + vi * bar_w
+            bh = max((val / 0.6) * chart_h, 0.5)
+            d.add(Rect(bx, chart_y, bar_w - 1.5, bh, fillColor=palette[vi], strokeColor=palette[vi]))
+
+    for vi, lbl in enumerate(["S6 (1-f)", "Exact-Match Only", "Log Gradient", "No Rarity"]):
+        lx = chart_x + 65 + vi * 115
+        d.add(Rect(lx, 20, 10, 10, fillColor=palette[vi], strokeColor=palette[vi]))
+        d.add(String(lx + 13, 21, lbl, fontName="Helvetica", fontSize=8, fillColor=TEXT_DARK))
+
+    out_file = os.path.join(FIG_DIR_6B, "figure_e3b_rarity_variants.pdf")
+    renderPDF.drawToFile(d, out_file)
+    print(f"Generated {out_file}")
+
+
 def main():
     print("Generating publication-quality PDF figures...")
     generate_e1_figure()
@@ -540,6 +826,12 @@ def main():
     generate_e7_figure()
     generate_e7_sample_explanation_figure()
     generate_e8_figure()
+    generate_cal_figure()
+    generate_s5b_figure()
+    generate_e5b_figure()
+    generate_e11_figure()
+    generate_e12_figure()
+    generate_e3b_figure()
     print("PDF figure generation complete.")
 
 if __name__ == "__main__":

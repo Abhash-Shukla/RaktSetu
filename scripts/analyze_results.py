@@ -26,6 +26,10 @@ def main():
     df5 = load_csv("results/e5-final/e5_statistical_summary.csv")
     df6 = load_csv("results/e6-final/e6_statistical_summary.csv")
     df8 = load_csv("results/e8-sustained/e8_scalability.csv")
+    df_s5b = load_csv("results/s5b-final/s5b_statistical_summary.csv")
+    df_e5b = load_csv("results/e5b-final/e5b_statistical_summary.csv")
+    df_e11 = load_csv("results/e11-final/e11_statistical_summary.csv")
+    df_e3b = load_csv("results/e3b-final/e3b_statistical_summary.csv")
 
     e7 = None
     e7_summary_path = "results/e7-reporting-v2/e7_summary.json"
@@ -51,23 +55,52 @@ def main():
     else:
         c1_summary = "Pending E4 results"
 
-    c2_verdict = "**Supported** (Robust across bounded weight perturbations and M1/M2; M3 degrades vs S4/S5)" if df6 is not None else "**Supported** (with M3 stress-test caveat)"
+    if df_s5b is not None and df_e11 is not None:
+        s6_s5b_m1 = df_s5b[(df_s5b["candidate_system"] == "S6") & (df_s5b["baseline_system"] == "S5B") & (df_s5b["response_model"] == "M1") & (df_s5b["metric"] == "fulfillment_within_deadline")].iloc[0]
+        s7_s5b_m2 = df_s5b[(df_s5b["candidate_system"] == "S7") & (df_s5b["baseline_system"] == "S5B") & (df_s5b["response_model"] == "M2") & (df_s5b["metric"] == "fulfillment_within_deadline")].iloc[0]
+        c2_summary = (
+            f"S6 beats S0–S5A under M1/M2 and S2/S4 across 5–40 km; "
+            f"however S6 loses to S5B across M1–M3 ({s6_s5b_m1['candidate_mean']:.3f} vs {s6_s5b_m1['baseline_mean']:.3f} M1) "
+            f"and to S4 under M3; S7 beats S5B only on M2 ({s7_s5b_m2['candidate_mean']:.3f} vs {s7_s5b_m2['baseline_mean']:.3f})"
+        )
+        c2_verdict = "**Qualified** (Beats naive/rule/S5A on M1/M2; degrades vs S5B across M1–M3 and vs S4 on M3)"
+        c2_exp = "E1, E2, E6, S5B, E11"
+    else:
+        c2_summary = "S6 outperforms S0–S5A under M1 & M2; robust to weight perturbations"
+        c2_verdict = "**Supported** (Robust across bounded weight perturbations and M1/M2; M3 degrades vs S4/S5)" if df6 is not None else "**Supported** (with M3 stress-test caveat)"
+        c2_exp = "E1, E2, E6"
 
     if df3 is not None:
         r_m1_1x = df3[(df3["experiment"] == "E3_1.0X") & (df3["response_model"] == "M1") & (df3["metric"] == "rare_type_waste_rate")].iloc[0]
-        c3_summary = f"Waste rate drops from {r_m1_1x['baseline_mean']*100:.1f}% to {r_m1_1x['candidate_mean']*100:.2f}% (M1 1.0X) without hurting common requests"
+        e3b_note = " (E3B confirms equivalence of 1-f, exact-match, and log(1/f))" if df_e3b is not None else ""
+        c3_summary = f"Waste rate drops from {r_m1_1x['baseline_mean']*100:.1f}% to {r_m1_1x['candidate_mean']*100:.2f}% (M1 1.0X) without hurting common requests{e3b_note}"
+        c3_exp = "E3, E3B" if df_e3b is not None else "E3"
     else:
         c3_summary = "Pending E3 results"
+        c3_exp = "E3"
 
     if df5 is not None:
         b1_m1 = df5[(df5["experiment"] == "E5_B1") & (df5["response_model"] == "M1") & (df5["metric"] == "fulfillment_within_deadline")].iloc[0]["baseline_mean"]
         b10_m1 = df5[(df5["experiment"] == "E5_B10") & (df5["response_model"] == "M1") & (df5["metric"] == "fulfillment_within_deadline")].iloc[0]["candidate_mean"]
         b20_m1 = df5[(df5["experiment"] == "E5_B20") & (df5["response_model"] == "M1") & (df5["metric"] == "fulfillment_within_deadline")].iloc[0]["candidate_mean"]
-        c4_summary = f"Fulfillment rises from {b1_m1*100:.1f}% (B=1) to {b10_m1*100:.1f}% (B=10) and {b20_m1*100:.1f}% (B=20) under M1 (budget-coupled; see E5B)"
-        c4_verdict = "**Supported** (see E5B for budget-controlled comparison)"
+        if df_e5b is not None:
+            b10_c = df_e5b[(df_e5b["experiment"] == "E5B_B10") & (df_e5b["response_model"] == "M1") & (df_e5b["metric"] == "contacts_per_fulfilled_request")].iloc[0]
+            b10_t = df_e5b[(df_e5b["experiment"] == "E5B_B10") & (df_e5b["response_model"] == "M1") & (df_e5b["metric"] == "time_to_fulfill_median_minutes")].iloc[0]
+            c4_summary = (
+                f"Fulfillment rises {b1_m1*100:.1f}% (B=1) to {b10_m1*100:.1f}% (B=10) & {b20_m1*100:.1f}% (B=20) under M1; "
+                f"at matched B=10 (E5B), sequential saves contacts ({b10_c['candidate_mean']:.1f} vs {b10_c['baseline_mean']:.1f}) "
+                f"but increases latency ({b10_t['candidate_mean']:.1f} vs {b10_t['baseline_mean']:.1f} min) and trails parallel B=10 on M1/M3"
+            )
+            c4_verdict = "**Partially Revised** (Contact efficiency supported; fulfillment/latency trade-off vs parallel top-B)"
+            c4_exp = "E5, E5B"
+        else:
+            c4_summary = f"Fulfillment rises from {b1_m1*100:.1f}% (B=1) to {b10_m1*100:.1f}% (B=10) and {b20_m1*100:.1f}% (B=20) under M1 (budget-coupled; see E5B)"
+            c4_verdict = "**Supported** (see E5B for budget-controlled comparison)"
+            c4_exp = "E5"
     else:
         c4_summary = "Evaluation running across attempt budgets {1, 5, 10, 15, 20}"
         c4_verdict = "**Executing**"
+        c4_exp = "E5"
 
     if e7 is not None:
         c5_summary = f"Max error {e7['score_additivity']['max_absolute_error']:.2e}; {e7['counterfactual']['top1_flip_rate']*100:.1f}% counterfactual flip agreement; {e7['reason_code_coverage']['covered_codes_count']}/{e7['reason_code_coverage']['total_catalog_codes']} reason codes"
@@ -82,9 +115,9 @@ def main():
     lines.append("| Claim | Experiment | Focus | Key Primary Metric | Result Summary | Formal Verdict |")
     lines.append("|---|---|---|---|---|---|")
     lines.append(f"| **C1** | E4 | Tier-0 Inventory Integration | Tier-0 Resolved Share & Avoided Contacts | {c1_summary} | **Supported** |")
-    lines.append(f"| **C2** | E1, E2, E6 | Multi-factor Ranking vs Baselines | Fulfillment Within Deadline & Contacts/Fulfilled | S6 outperforms S0-S5 under M1 & M2; robust to weight perturbations | {c2_verdict} |")
-    lines.append(f"| **C3** | E3 | Scarcity & Rarity Weighting | Rare-Type Waste Rate & Fulfillment | {c3_summary} | **Supported** |")
-    lines.append(f"| **C4** | E5 | Fallback Re-ranking | Fulfillment & Contacts Across Attempt Budgets | {c4_summary} | {c4_verdict} |")
+    lines.append(f"| **C2** | {c2_exp} | Multi-factor Ranking vs Baselines | Fulfillment Within Deadline & Contacts/Fulfilled | {c2_summary} | {c2_verdict} |")
+    lines.append(f"| **C3** | {c3_exp} | Scarcity & Rarity Weighting | Rare-Type Waste Rate & Fulfillment | {c3_summary} | **Supported** |")
+    lines.append(f"| **C4** | {c4_exp} | Fallback Re-ranking | Fulfillment & Contacts Across Attempt Budgets | {c4_summary} | {c4_verdict} |")
     lines.append(f"| **C5** | E7 | Explanation Faithfulness | Additivity Error & Counterfactual Rank Flips | {c5_summary} | **Supported** |")
     lines.append("| **C6** | E9 | NLP Free-Text Intake | Field-Level Extraction F1 Score | Excluded from Phase 6 (Pre-registered Phase 8 scope) | **Correctly Excluded** |")
     lines.append(f"| **C7** | E8 | Latency & Scalability | p95 Latency & Throughput vs Pool Size & Concurrency | {c7_summary} | **Supported** |")
@@ -316,10 +349,13 @@ def main():
     lines.append("")
     lines.append("---")
     lines.append("")
-    lines.append("## 10. Threats to Validity and Research Integrity")
+    lines.append("## 10. Threats to Validity, Resolved Gaps, and Remaining Limitations")
     lines.append("1. **Synthetic Data Realism**: All donor profiles, response models, and arrival rates are synthetically generated. Real-world validation remains future work.")
     lines.append("2. **ABO/Rh Independence Assumption**: Population blood type frequencies are derived assuming ABO and Rh factor marginal independence (per Patidar & Dhiman 2021).")
-    lines.append("3. **Engine Scoping**: LifeLine is strictly an explainable routing and ranking engine; clinical eligibility, transfusion compatibility testing, and patient consent remain the sole responsibility of certified blood-bank staff.")
+    lines.append("3. **Phase 6 Gaps Closed in Phase 6b (`docs/phase6b/results_addendum.md`)**: Request-conditional learned ranker (`S5B`), un-tuned calibration lift (`CAL`), matched-budget sequential vs parallel fallback (`E5B`), proximity half-distance mismatch (`E11`), tie-break concentration (`E12`), and rarity-gradient variants (`E3B`) are all implemented and evaluated over 30 seeds.")
+    lines.append("4. **Honest Performance Bounds**: Under request-conditional supervised learning (`S5B`), locked `S6` degrades across M1–M3 (`S7` beats `S5B` only under M2 fatigue dynamics); under `M3` distance decoupling, `S6` degrades against `S4` across all tested half-distances `5–40 km`; and sequential fallback trades faster median latency (parallel top-B) for fewer wasted contacts.")
+    lines.append("5. **Unresolved Engineering / Dataset Dependencies**: `E9` NLP ground-truth evaluation (`data/e9/labeled_messages.json`) remains `TODO(human)` (< 200 human-labeled messages), and live PostgreSQL integration verification (`PostgreSqlTestcontainersIntegrationTest`) is `BLOCKED` on hosts without an active Docker daemon.")
+    lines.append("6. **Engine Scoping**: LifeLine is strictly an explainable routing and ranking engine; clinical eligibility, transfusion compatibility testing, and patient consent remain the sole responsibility of certified blood-bank staff.")
 
     with open(SUMMARY_PATH, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
