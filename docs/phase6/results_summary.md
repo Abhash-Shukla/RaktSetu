@@ -7,9 +7,9 @@
 | Claim | Experiment | Focus | Key Primary Metric | Result Summary | Formal Verdict |
 |---|---|---|---|---|---|
 | **C1** | E4 | Tier-0 Inventory Integration | Tier-0 Resolved Share & Avoided Contacts | 100% stock resolves 93.8% of requests, avoiding 3,987 contacts under M1 (3,944–4,462 across M1–M3) | **Supported** |
-| **C2** | E1, E2, E6 | Multi-factor Ranking vs Baselines | Fulfillment Within Deadline & Contacts/Fulfilled | S6 outperforms S0-S5 under M1 & M2; robust to weight perturbations | **Supported** (Robust across bounded weight perturbations and M1/M2; M3 degrades vs S4/S5) |
-| **C3** | E3 | Scarcity & Rarity Weighting | Rare-Type Waste Rate & Fulfillment | Waste rate drops from 48.1% to 0.30% (M1 1.0X) without hurting common requests | **Supported** |
-| **C4** | E5 | Fallback Re-ranking | Fulfillment & Contacts Across Attempt Budgets | Fulfillment rises from 5.5% (B=1) to 51.4% (B=10) and 64.6% (B=20) under M1 (budget-coupled; see E5B) | **Supported** (see E5B for budget-controlled comparison) |
+| **C2** | E1, E2, E6, S5B, E11 | Multi-factor Ranking vs Baselines | Fulfillment Within Deadline & Contacts/Fulfilled | S6 beats S0–S5A under M1/M2 and S2/S4 across 5–40 km; however S6 loses to S5B across M1–M3 (0.514 vs 0.706 M1) and to S4 under M3; S7 beats S5B only on M2 (0.534 vs 0.488) | **Qualified** (Beats naive/rule/S5A on M1/M2; degrades vs S5B across M1–M3 and vs S4 on M3) |
+| **C3** | E3, E3B | Scarcity & Rarity Weighting | Rare-Type Waste Rate & Fulfillment | Waste rate drops from 48.1% to 0.30% (M1 1.0X) without hurting common requests (E3B confirms equivalence of 1-f, exact-match, and log(1/f)) | **Supported** |
+| **C4** | E5, E5B | Fallback Re-ranking | Fulfillment & Contacts Across Attempt Budgets | Fulfillment rises 5.5% (B=1) to 51.4% (B=10) & 64.6% (B=20) under M1; at matched B=10 (E5B), sequential saves contacts (13.9 vs 18.7) but increases latency (157.7 vs 19.0 min) and trails parallel B=10 on M1/M3 | **Partially Revised** (Contact efficiency supported; fulfillment/latency trade-off vs parallel top-B) |
 | **C5** | E7 | Explanation Faithfulness | Additivity Error & Counterfactual Rank Flips | Max error 1.11e-16; 100.0% counterfactual flip agreement; 7/7 reason codes | **Supported** |
 | **C6** | E9 | NLP Free-Text Intake | Field-Level Extraction F1 Score | Excluded from Phase 6 (Pre-registered Phase 8 scope) | **Correctly Excluded** |
 | **C7** | E8 | Latency & Scalability | p95 Latency & Throughput vs Pool Size & Concurrency | p95 latency 2.47 - 1137.04 ms across up to 50,000 donors; throughput up to 4,367.0 req/s | **Supported** |
@@ -374,7 +374,10 @@ Evaluates matching engine latency and throughput across 16 combinations of donor
 
 ---
 
-## 10. Threats to Validity and Research Integrity
+## 10. Threats to Validity, Resolved Gaps, and Remaining Limitations
 1. **Synthetic Data Realism**: All donor profiles, response models, and arrival rates are synthetically generated. Real-world validation remains future work.
 2. **ABO/Rh Independence Assumption**: Population blood type frequencies are derived assuming ABO and Rh factor marginal independence (per Patidar & Dhiman 2021).
-3. **Engine Scoping**: LifeLine is strictly an explainable routing and ranking engine; clinical eligibility, transfusion compatibility testing, and patient consent remain the sole responsibility of certified blood-bank staff.
+3. **Phase 6 Gaps Closed in Phase 6b (`docs/phase6b/results_addendum.md`)**: Request-conditional learned ranker (`S5B`), un-tuned calibration lift (`CAL`), matched-budget sequential vs parallel fallback (`E5B`), proximity half-distance mismatch (`E11`), tie-break concentration (`E12`), and rarity-gradient variants (`E3B`) are all implemented and evaluated over 30 seeds.
+4. **Honest Performance Bounds**: Under request-conditional supervised learning (`S5B`), locked `S6` degrades across M1–M3 (`S7` beats `S5B` only under M2 fatigue dynamics); under `M3` distance decoupling, `S6` degrades against `S4` across all tested half-distances `5–40 km`; and sequential fallback trades faster median latency (parallel top-B) for fewer wasted contacts.
+5. **Unresolved Engineering / Dataset Dependencies**: `E9` NLP ground-truth evaluation (`data/e9/labeled_messages.json`) remains `TODO(human)` (< 200 human-labeled messages), and live PostgreSQL integration verification (`PostgreSqlTestcontainersIntegrationTest`) is `BLOCKED` on hosts without an active Docker daemon.
+6. **Engine Scoping**: LifeLine is strictly an explainable routing and ranking engine; clinical eligibility, transfusion compatibility testing, and patient consent remain the sole responsibility of certified blood-bank staff.

@@ -1,0 +1,20 @@
+\begin{table*}[t]
+\centering
+\small
+\caption{Phase 7 Revised Claims Summary Incorporating Phase 6 and Protocol Addendum 1 Evidence}
+\label{tab:claims_revised}
+\begin{tabular}{llp{7.8cm}l}
+\toprule
+Claim & Experiments & Revised Evidence Summary & Status \\
+\midrule
+C1 & E4 & At 100\% stock, Tier 0 resolves 93.8\% of requests (avoiding 3,987 contacts/30d under M1). & Supported \\
+C2 & E1, E2, E6, S5B, E11 & S6 beats naive/rule/S5A baselines under M1/M2 and S2/S4 across 5--40 km, but degrades vs.\ S5B across M1--M3 (0.514 vs.\ 0.706 M1) and vs.\ S4 under M3 across 5--40 km; S7 beats S5B only on M2 (0.534 vs.\ 0.488). & Qualified / Mixed vs.\ S5B \& M3 \\
+C3 & E3, E3B & Rarity penalty cuts waste from 48.1\% to 0.30\% (M1 1.0X); S6 ($1-f$), exact-match, and $\log(1/f)$ are statistically indistinguishable across 24/24 waste/fulfillment cells. & Supported \\
+C4 & E5, E5B & Sequential fallback raises M1 fulfillment across budgets (to 51.4\% at $B=10$) and saves contacts vs.\ parallel top-$B$ (13.9 vs.\ 18.7), but increases median time (157.7 vs.\ 19.0 min) and trails parallel fulfillment at $B=10$ (M1, M3). & Partially Revised (Contact vs.\ Latency Trade-off) \\
+C5 & E7 & Max additivity error 1.11e-16; 100.0\% counterfactual flip rate; 7/7 reason codes. & Supported \\
+C6 & E9 & Evaluation script verified, but dataset remains \texttt{TODO(human)} ($<$200 labeled informal messages). & Blocked / Deferred \\
+C7 & E8 & $p_{95}$ latency 2.47--1137.04 ms up to 50k donors; throughput up to 4,367.0 req/s. & Supported \\
+E12 & E12 & LRC tie-break expands contacted share (0.095 to 0.183 M1) and cuts Gini/max load across M1--M3. & Supported (Config Flag) \\
+\bottomrule
+\end{tabular}
+\end{table*}
