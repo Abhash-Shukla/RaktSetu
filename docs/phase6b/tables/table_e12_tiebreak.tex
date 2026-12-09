@@ -1,0 +1,24 @@
+\begin{table*}[t]
+\centering
+\small
+\caption{Experiment E12: Tie-Break Fairness Comparison (Least-Recently-Contacted vs.\ Donor ID, Seeds 1--30)}
+\label{tab:e12_tiebreak}
+\begin{tabular}{llcccccl}
+\toprule
+Model & Metric & LRC Mean [95\% CI] & Donor-ID Mean [95\% CI] & HL Shift & Holm $p$ & W/L/T & Decision \\
+\midrule
+M1 & donors\_ever\_contacted\_share & 0.183 [0.180, 0.186] & 0.095 [0.094, 0.096] & +0.088 & $< 0.0001$ & 30/0/0 & IMPROVEMENT \\
+M1 & fulfillment\_within\_deadline & 0.551 [0.545, 0.558] & 0.514 [0.507, 0.521] & +0.038 & $< 0.0001$ & 28/1/1 & IMPROVEMENT \\
+M1 & per\_donor\_contact\_gini & 0.835 [0.831, 0.838] & 0.938 [0.938, 0.939] & -0.104 & $< 0.0001$ & 30/0/0 & IMPROVEMENT \\
+M1 & per\_donor\_contact\_max & 6.1 [5.4, 6.9] & 11.1 [10.7, 11.5] & -5.0 & $< 0.0001$ & 30/0/0 & IMPROVEMENT \\
+M2 & donors\_ever\_contacted\_share & 0.195 [0.191, 0.198] & 0.094 [0.093, 0.095] & +0.101 & $< 0.0001$ & 30/0/0 & IMPROVEMENT \\
+M2 & fulfillment\_within\_deadline & 0.449 [0.442, 0.456] & 0.358 [0.351, 0.365] & +0.090 & $< 0.0001$ & 30/0/0 & IMPROVEMENT \\
+M2 & per\_donor\_contact\_gini & 0.827 [0.823, 0.831] & 0.941 [0.940, 0.941] & -0.114 & $< 0.0001$ & 30/0/0 & IMPROVEMENT \\
+M2 & per\_donor\_contact\_max & 6.5 [5.9, 7.3] & 11.7 [11.2, 12.4] & -5.5 & $< 0.0001$ & 30/0/0 & IMPROVEMENT \\
+M3 & donors\_ever\_contacted\_share & 0.183 [0.179, 0.186] & 0.095 [0.094, 0.096] & +0.088 & $< 0.0001$ & 30/0/0 & IMPROVEMENT \\
+M3 & fulfillment\_within\_deadline & 0.561 [0.553, 0.568] & 0.528 [0.520, 0.535] & +0.033 & $< 0.0001$ & 29/1/0 & IMPROVEMENT \\
+M3 & per\_donor\_contact\_gini & 0.835 [0.831, 0.839] & 0.938 [0.938, 0.939] & -0.104 & $< 0.0001$ & 30/0/0 & IMPROVEMENT \\
+M3 & per\_donor\_contact\_max & 6.2 [5.5, 7.0] & 11.2 [10.7, 11.9] & -5.0 & $< 0.0001$ & 29/0/1 & IMPROVEMENT \\
+\bottomrule
+\end{tabular}
+\end{table*}

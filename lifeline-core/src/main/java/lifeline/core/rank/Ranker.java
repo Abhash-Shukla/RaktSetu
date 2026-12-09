@@ -1,5 +1,6 @@
 package lifeline.core.rank;
 
+import lifeline.core.config.TieBreakStrategy;
 import lifeline.core.domain.BloodRequest;
 import lifeline.core.domain.DonorSnapshot;
 import lifeline.core.explain.Explanation;
@@ -8,6 +9,7 @@ import lifeline.core.factor.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.time.Instant;
 import java.util.*;
 
 /**
@@ -71,7 +73,8 @@ public final class Ranker {
 
         log.debug("[request={}] Scoring {} candidate donors (topN={})", request.id(), eligibleDonors.size(), topN);
 
-        List<RankedMatch> scoredMatches = new ArrayList<>();
+        record ScoredDonor(RankedMatch match, Instant lastContactAt) {}
+        List<ScoredDonor> scoredMatches = new ArrayList<>();
 
         for (DonorSnapshot donor : eligibleDonors) {
             List<FactorContribution> contributions = new ArrayList<>();
@@ -89,22 +92,41 @@ public final class Ranker {
             }
 
             Explanation explanation = ExplanationGenerator.generate(donor, request, contributions);
-            scoredMatches.add(new RankedMatch(donor.id(), totalScore, contributions, explanation));
+            RankedMatch rankedMatch = new RankedMatch(donor.id(), totalScore, contributions, explanation);
+            scoredMatches.add(new ScoredDonor(rankedMatch, donor.historyStats().lastContactAt()));
         }
 
-        // Sort descending by score, breaking ties deterministically by donor ID ascending
-        Comparator<RankedMatch> comparator = (m1, m2) -> {
-            int cmp = Double.compare(m2.score(), m1.score());
+        // Sort descending by score, breaking ties deterministically per configured TieBreakStrategy
+        TieBreakStrategy tieBreak = ctx.tieBreakStrategy();
+        Comparator<ScoredDonor> comparator = (s1, s2) -> {
+            int cmp = Double.compare(s2.match().score(), s1.match().score());
             if (cmp != 0) {
                 return cmp;
             }
-            return m1.donorId().compareTo(m2.donorId());
+            if (tieBreak == TieBreakStrategy.LEAST_RECENTLY_CONTACTED) {
+                Instant t1 = s1.lastContactAt();
+                Instant t2 = s2.lastContactAt();
+                if (t1 == null && t2 != null) {
+                    return -1;
+                }
+                if (t1 != null && t2 == null) {
+                    return 1;
+                }
+                if (t1 != null) {
+                    int timeCmp = t1.compareTo(t2);
+                    if (timeCmp != 0) {
+                        return timeCmp;
+                    }
+                }
+            }
+            return s1.match().donorId().compareTo(s2.match().donorId());
         };
 
         scoredMatches.sort(comparator);
 
         List<RankedMatch> topMatches = scoredMatches.stream()
             .limit(topN)
+            .map(ScoredDonor::match)
             .toList();
 
         log.debug("[request={}] Ranking complete: produced {} top matches", request.id(), topMatches.size());

@@ -1,0 +1,44 @@
+\begin{table*}[t]
+\centering
+\small
+\caption{Experiment S5B: Request-Conditional Learned Ranker Comparison and Continuity vs.\ S5A (Seeds 1--30)}
+\label{tab:s5b_comparison}
+\begin{tabular}{lllcccccl}
+\toprule
+Model & Cand & Base & Metric & Cand Mean & Base Mean & HL Shift & Holm $p$ & Decision \\
+\midrule
+\multicolumn{9}{l}{\textbf{Model M1} (S5B 80/20 Val AUC = 0.7992, Log Loss = 0.1443)} \\
+\midrule
+M1 & S6 & S5B & contacts\_per\_fulfilled\_request & 13.9 & 8.1 & +5.8 & $< 0.0001$ & DEGRADATION \\
+M1 & S7 & S5B & contacts\_per\_fulfilled\_request & 8.2 & 8.1 & +0.2 & 0.0012 & DEGRADATION \\
+M1 & S6 & S5B & fulfillment\_within\_deadline & 0.514 & 0.706 & -0.192 & $< 0.0001$ & DEGRADATION \\
+M1 & S7 & S5B & fulfillment\_within\_deadline & 0.694 & 0.706 & -0.013 & 0.0003 & DEGRADATION \\
+M1 & S6 & S5A & contacts\_per\_fulfilled\_request & 13.9 & 15.1 & -1.2 & $< 0.0001$ & IMPROVEMENT \\
+M1 & S7 & S5A & contacts\_per\_fulfilled\_request & 8.2 & 15.1 & -6.8 & $< 0.0001$ & IMPROVEMENT \\
+M1 & S6 & S5A & fulfillment\_within\_deadline & 0.514 & 0.479 & +0.035 & $< 0.0001$ & IMPROVEMENT \\
+M1 & S7 & S5A & fulfillment\_within\_deadline & 0.694 & 0.479 & +0.214 & $< 0.0001$ & IMPROVEMENT \\
+\midrule
+\multicolumn{9}{l}{\textbf{Model M2} (S5B 80/20 Val AUC = 0.7966, Log Loss = 0.1276)} \\
+\midrule
+M2 & S6 & S5B & contacts\_per\_fulfilled\_request & 22.2 & 14.9 & +7.4 & $< 0.0001$ & DEGRADATION \\
+M2 & S7 & S5B & contacts\_per\_fulfilled\_request & 13.0 & 14.9 & -2.1 & $< 0.0001$ & IMPROVEMENT \\
+M2 & S6 & S5B & fulfillment\_within\_deadline & 0.358 & 0.488 & -0.128 & $< 0.0001$ & DEGRADATION \\
+M2 & S7 & S5B & fulfillment\_within\_deadline & 0.534 & 0.488 & +0.051 & $< 0.0001$ & IMPROVEMENT \\
+M2 & S6 & S5A & contacts\_per\_fulfilled\_request & 22.2 & 126.5 & -102.6 & $< 0.0001$ & IMPROVEMENT \\
+M2 & S7 & S5A & contacts\_per\_fulfilled\_request & 13.0 & 126.5 & -112.3 & $< 0.0001$ & IMPROVEMENT \\
+M2 & S6 & S5A & fulfillment\_within\_deadline & 0.358 & 0.077 & +0.280 & $< 0.0001$ & IMPROVEMENT \\
+M2 & S7 & S5A & fulfillment\_within\_deadline & 0.534 & 0.077 & +0.457 & $< 0.0001$ & IMPROVEMENT \\
+\midrule
+\multicolumn{9}{l}{\textbf{Model M3} (S5B 80/20 Val AUC = 0.8053, Log Loss = 0.3217)} \\
+\midrule
+M3 & S6 & S5B & contacts\_per\_fulfilled\_request & 13.4 & 7.7 & +5.6 & $< 0.0001$ & DEGRADATION \\
+M3 & S7 & S5B & contacts\_per\_fulfilled\_request & 8.1 & 7.7 & +0.3 & $< 0.0001$ & DEGRADATION \\
+M3 & S6 & S5B & fulfillment\_within\_deadline & 0.528 & 0.743 & -0.212 & $< 0.0001$ & DEGRADATION \\
+M3 & S7 & S5B & fulfillment\_within\_deadline & 0.707 & 0.743 & -0.037 & $< 0.0001$ & DEGRADATION \\
+M3 & S6 & S5A & contacts\_per\_fulfilled\_request & 13.4 & 8.7 & +4.6 & $< 0.0001$ & DEGRADATION \\
+M3 & S7 & S5A & contacts\_per\_fulfilled\_request & 8.1 & 8.7 & -0.6 & $< 0.0001$ & IMPROVEMENT \\
+M3 & S6 & S5A & fulfillment\_within\_deadline & 0.528 & 0.690 & -0.163 & $< 0.0001$ & DEGRADATION \\
+M3 & S7 & S5A & fulfillment\_within\_deadline & 0.707 & 0.690 & +0.018 & 0.0045 & IMPROVEMENT \\
+\bottomrule
+\end{tabular}
+\end{table*}

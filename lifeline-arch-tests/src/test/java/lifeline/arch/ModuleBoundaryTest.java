@@ -28,4 +28,11 @@ public class ModuleBoundaryTest {
             .that().resideInAPackage("lifeline.core..")
             .should().dependOnClassesThat().resideInAPackage("org.springframework..")
             .because("AGENTS.md section 2 requires lifeline-core to be pure Java with no Spring dependencies");
+
+    @ArchTest
+    static final ArchRule s5bMustNotReferenceLatentDonorOrTrueProbability =
+        noClasses()
+            .that().haveNameMatching(".*S5BLearnedRanker.*")
+            .should().dependOnClassesThat().haveNameMatching(".*(LatentDonor|TrueProbability|Oracle).*")
+            .because("PROTOCOL_ADDENDUM_1.md requires S5B to use exclusively observable features and never reference LatentDonor or TrueProbability");
 }

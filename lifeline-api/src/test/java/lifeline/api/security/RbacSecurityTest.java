@@ -145,6 +145,32 @@ class RbacSecurityTest {
             .andExpect(jsonPath("$.token").value("fake-jwt-token"));
     }
 
+    @Test
+    @DisplayName("SRS AUTH-4: Public Intake rate limit returns HTTP 429 Too Many Requests")
+    void publicIntake_rateLimitExceeded_returns429() throws Exception {
+        CreateBloodRequestDto dto = new CreateBloodRequestDto("PAT-PUB", "A_POS", 2, "URGENT", "Z1", 6);
+        when(bloodRequestService.createPublicRequest(any(), any()))
+            .thenThrow(new IllegalStateException("Rate limit exceeded for public intake. Please try again in 1 minute."));
+
+        mockMvc.perform(post("/api/v1/public/requests")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(dto)))
+            .andExpect(status().isTooManyRequests());
+    }
+
+    @Test
+    @DisplayName("SRS AUTH-5: Login rate limit returns HTTP 429 Too Many Requests")
+    void authLogin_rateLimitExceeded_returns429() throws Exception {
+        AuthRequest authReq = new AuthRequest("staff_central", "password123");
+        when(authService.login(any(), any()))
+            .thenThrow(new IllegalStateException("Rate limit exceeded for login attempts. Please try again in 1 minute."));
+
+        mockMvc.perform(post("/api/v1/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(authReq)))
+            .andExpect(status().isTooManyRequests());
+    }
+
     // =========================================================================
     // 2. DONOR ENDPOINTS RBAC MATRIX
     // =========================================================================

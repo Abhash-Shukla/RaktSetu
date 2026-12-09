@@ -238,7 +238,7 @@ If D1 declines, D3 is surfaced automatically.
 | MATCH-1 | Eligibility filter: ABO/Rh compatibility (8x8 table), availability, not paused, and outside the cooldown window (90 days men / 120 days women). Excluded donors are never ranked; exclusion reasons are recorded. | Must |
 | MATCH-2 | Weighted ranking among eligible donors using proximity and rarity (soft); location freshness is handled inside proximity. | Must |
 | MATCH-3 | The request's urgency selects a weight profile. PROPOSED | Must |
-| MATCH-4 | Greedy Top-N selection with deterministic tie-break (donor id). | Must |
+| MATCH-4 | Greedy Top-N selection with deterministic tie-break (configurable: donor id by default, or least-recently-contacted then donor id). | Must |
 | MATCH-5 | Weights, urgency profiles, cooldown days (men / women), freshness window, N and decay are configuration, versioned, editable only by ADMIN. | Must |
 | MATCH-6 | Optional responsiveness factor from history statistics, off by default. PROPOSED | Could |
 | MATCH-7 | Same input and configuration always produce identical output. | Must |
@@ -316,7 +316,7 @@ Each profile sums to 1. Urgency changes the weight mix because it is the same fo
 
 ### 8.5 Selection and fallback
 
-Donors are sorted by score, ties broken by donor id, and the top N (configurable) are returned. This is a deliberate greedy heuristic suited to one-at-a-time urgent requests and to explainability. It does not claim global optimality. On decline or expiry, already-contacted donors are excluded and the ranking is recomputed.
+Donors are sorted by score, ties broken deterministically per configuration (donor id by default, or least-recently-contacted then donor id), and the top N (configurable) are returned. This is a deliberate greedy heuristic suited to one-at-a-time urgent requests and to explainability. It does not claim global optimality. On decline or expiry, already-contacted donors are excluded and the ranking is recomputed.
 
 ### 8.6 Explanation
 

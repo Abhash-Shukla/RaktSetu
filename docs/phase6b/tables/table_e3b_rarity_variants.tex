@@ -1,0 +1,95 @@
+\begin{table*}[t]
+\centering
+\scriptsize
+\caption{Experiment E3B: Rarity Penalty Variants Across Scarcity Multipliers \{1.0X, 1.5X, 2.0X, 3.0X\} (Seeds 1--30)}
+\label{tab:e3b_rarity_variants}
+\begin{tabular}{llllcccccl}
+\toprule
+Mult & Model & Variant Baseline & Metric & S6 ($1-f$) & Variant & HL Shift & Holm $p$ & Decision \\
+\midrule
+\multicolumn{9}{l}{\textbf{Scarcity Multiplier 1.0X}} \\
+\midrule
+1.0X & M1 & S6\_EXACT\_MATCH\_ONLY & fulfillment\_within\_deadline & 0.509 & 0.510 & -0.001 & 0.8718 & NO MEANINGFUL DIFFERENCE \\
+1.0X & M1 & S6\_LOG\_GRADIENT & fulfillment\_within\_deadline & 0.509 & 0.510 & -0.002 & 0.8718 & NO MEANINGFUL DIFFERENCE \\
+1.0X & M1 & S6\_NO\_RARITY & fulfillment\_within\_deadline & 0.509 & 0.483 & +0.026 & $< 0.0001$ & IMPROVEMENT \\
+1.0X & M1 & S6\_EXACT\_MATCH\_ONLY & rare\_type\_waste\_rate & 0.0030 & 0.0016 & +0.0000 & 1.0000 & NO MEANINGFUL DIFFERENCE \\
+1.0X & M1 & S6\_LOG\_GRADIENT & rare\_type\_waste\_rate & 0.0030 & 0.0028 & +0.0000 & 1.0000 & NO MEANINGFUL DIFFERENCE \\
+1.0X & M1 & S6\_NO\_RARITY & rare\_type\_waste\_rate & 0.0030 & 0.4806 & -0.4768 & $< 0.0001$ & IMPROVEMENT \\
+1.0X & M2 & S6\_EXACT\_MATCH\_ONLY & fulfillment\_within\_deadline & 0.358 & 0.357 & +0.001 & 1.0000 & NO MEANINGFUL DIFFERENCE \\
+1.0X & M2 & S6\_LOG\_GRADIENT & fulfillment\_within\_deadline & 0.358 & 0.358 & -0.001 & 1.0000 & NO MEANINGFUL DIFFERENCE \\
+1.0X & M2 & S6\_NO\_RARITY & fulfillment\_within\_deadline & 0.358 & 0.286 & +0.072 & $< 0.0001$ & IMPROVEMENT \\
+1.0X & M2 & S6\_EXACT\_MATCH\_ONLY & rare\_type\_waste\_rate & 0.0000 & 0.0000 & +0.0000 & 1.0000 & NO MEANINGFUL DIFFERENCE \\
+1.0X & M2 & S6\_LOG\_GRADIENT & rare\_type\_waste\_rate & 0.0000 & 0.0000 & +0.0000 & 1.0000 & NO MEANINGFUL DIFFERENCE \\
+1.0X & M2 & S6\_NO\_RARITY & rare\_type\_waste\_rate & 0.0000 & 0.4180 & -0.4217 & $< 0.0001$ & IMPROVEMENT \\
+1.0X & M3 & S6\_EXACT\_MATCH\_ONLY & fulfillment\_within\_deadline & 0.527 & 0.525 & +0.001 & 1.0000 & NO MEANINGFUL DIFFERENCE \\
+1.0X & M3 & S6\_LOG\_GRADIENT & fulfillment\_within\_deadline & 0.527 & 0.525 & +0.002 & 1.0000 & NO MEANINGFUL DIFFERENCE \\
+1.0X & M3 & S6\_NO\_RARITY & fulfillment\_within\_deadline & 0.527 & 0.496 & +0.031 & $< 0.0001$ & IMPROVEMENT \\
+1.0X & M3 & S6\_EXACT\_MATCH\_ONLY & rare\_type\_waste\_rate & 0.0017 & 0.0016 & +0.0000 & 1.0000 & NO MEANINGFUL DIFFERENCE \\
+1.0X & M3 & S6\_LOG\_GRADIENT & rare\_type\_waste\_rate & 0.0017 & 0.0016 & +0.0000 & 1.0000 & NO MEANINGFUL DIFFERENCE \\
+1.0X & M3 & S6\_NO\_RARITY & rare\_type\_waste\_rate & 0.0017 & 0.4339 & -0.4302 & $< 0.0001$ & IMPROVEMENT \\
+\midrule
+\multicolumn{9}{l}{\textbf{Scarcity Multiplier 1.5X}} \\
+\midrule
+1.5X & M1 & S6\_EXACT\_MATCH\_ONLY & fulfillment\_within\_deadline & 0.504 & 0.510 & -0.005 & 0.1874 & NO MEANINGFUL DIFFERENCE \\
+1.5X & M1 & S6\_LOG\_GRADIENT & fulfillment\_within\_deadline & 0.504 & 0.511 & -0.006 & 0.1874 & NO MEANINGFUL DIFFERENCE \\
+1.5X & M1 & S6\_NO\_RARITY & fulfillment\_within\_deadline & 0.504 & 0.484 & +0.021 & 0.0003 & IMPROVEMENT \\
+1.5X & M1 & S6\_EXACT\_MATCH\_ONLY & rare\_type\_waste\_rate & 0.0000 & 0.0000 & +0.0000 & 1.0000 & NO MEANINGFUL DIFFERENCE \\
+1.5X & M1 & S6\_LOG\_GRADIENT & rare\_type\_waste\_rate & 0.0000 & 0.0011 & +0.0000 & 1.0000 & NO MEANINGFUL DIFFERENCE \\
+1.5X & M1 & S6\_NO\_RARITY & rare\_type\_waste\_rate & 0.0000 & 0.3516 & -0.3547 & $< 0.0001$ & IMPROVEMENT \\
+1.5X & M2 & S6\_EXACT\_MATCH\_ONLY & fulfillment\_within\_deadline & 0.355 & 0.362 & -0.005 & 0.1054 & NO MEANINGFUL DIFFERENCE \\
+1.5X & M2 & S6\_LOG\_GRADIENT & fulfillment\_within\_deadline & 0.355 & 0.354 & +0.003 & 0.5769 & NO MEANINGFUL DIFFERENCE \\
+1.5X & M2 & S6\_NO\_RARITY & fulfillment\_within\_deadline & 0.355 & 0.293 & +0.062 & $< 0.0001$ & IMPROVEMENT \\
+1.5X & M2 & S6\_EXACT\_MATCH\_ONLY & rare\_type\_waste\_rate & 0.0000 & 0.0006 & +0.0000 & 1.0000 & NO MEANINGFUL DIFFERENCE \\
+1.5X & M2 & S6\_LOG\_GRADIENT & rare\_type\_waste\_rate & 0.0000 & 0.0000 & +0.0000 & 1.0000 & NO MEANINGFUL DIFFERENCE \\
+1.5X & M2 & S6\_NO\_RARITY & rare\_type\_waste\_rate & 0.0000 & 0.2926 & -0.2947 & $< 0.0001$ & IMPROVEMENT \\
+1.5X & M3 & S6\_EXACT\_MATCH\_ONLY & fulfillment\_within\_deadline & 0.530 & 0.526 & +0.002 & 0.5167 & NO MEANINGFUL DIFFERENCE \\
+1.5X & M3 & S6\_LOG\_GRADIENT & fulfillment\_within\_deadline & 0.530 & 0.529 & +0.003 & 0.5167 & NO MEANINGFUL DIFFERENCE \\
+1.5X & M3 & S6\_NO\_RARITY & fulfillment\_within\_deadline & 0.530 & 0.499 & +0.031 & $< 0.0001$ & IMPROVEMENT \\
+1.5X & M3 & S6\_EXACT\_MATCH\_ONLY & rare\_type\_waste\_rate & 0.0000 & 0.0009 & +0.0000 & 0.5000 & NO MEANINGFUL DIFFERENCE \\
+1.5X & M3 & S6\_LOG\_GRADIENT & rare\_type\_waste\_rate & 0.0000 & 0.0016 & +0.0000 & 0.5000 & NO MEANINGFUL DIFFERENCE \\
+1.5X & M3 & S6\_NO\_RARITY & rare\_type\_waste\_rate & 0.0000 & 0.3277 & -0.3263 & $< 0.0001$ & IMPROVEMENT \\
+\midrule
+\multicolumn{9}{l}{\textbf{Scarcity Multiplier 2.0X}} \\
+\midrule
+2.0X & M1 & S6\_EXACT\_MATCH\_ONLY & fulfillment\_within\_deadline & 0.511 & 0.511 & -0.000 & 0.8110 & NO MEANINGFUL DIFFERENCE \\
+2.0X & M1 & S6\_LOG\_GRADIENT & fulfillment\_within\_deadline & 0.511 & 0.515 & -0.004 & 0.4041 & NO MEANINGFUL DIFFERENCE \\
+2.0X & M1 & S6\_NO\_RARITY & fulfillment\_within\_deadline & 0.511 & 0.484 & +0.027 & $< 0.0001$ & IMPROVEMENT \\
+2.0X & M1 & S6\_EXACT\_MATCH\_ONLY & rare\_type\_waste\_rate & 0.0000 & 0.0010 & +0.0000 & 1.0000 & NO MEANINGFUL DIFFERENCE \\
+2.0X & M1 & S6\_LOG\_GRADIENT & rare\_type\_waste\_rate & 0.0000 & 0.0010 & +0.0000 & 1.0000 & NO MEANINGFUL DIFFERENCE \\
+2.0X & M1 & S6\_NO\_RARITY & rare\_type\_waste\_rate & 0.0000 & 0.2767 & -0.2760 & $< 0.0001$ & IMPROVEMENT \\
+2.0X & M2 & S6\_EXACT\_MATCH\_ONLY & fulfillment\_within\_deadline & 0.363 & 0.368 & -0.005 & 0.2015 & NO MEANINGFUL DIFFERENCE \\
+2.0X & M2 & S6\_LOG\_GRADIENT & fulfillment\_within\_deadline & 0.363 & 0.362 & +0.001 & 0.6420 & NO MEANINGFUL DIFFERENCE \\
+2.0X & M2 & S6\_NO\_RARITY & fulfillment\_within\_deadline & 0.363 & 0.296 & +0.067 & $< 0.0001$ & IMPROVEMENT \\
+2.0X & M2 & S6\_EXACT\_MATCH\_ONLY & rare\_type\_waste\_rate & 0.0000 & 0.0006 & +0.0000 & 1.0000 & NO MEANINGFUL DIFFERENCE \\
+2.0X & M2 & S6\_LOG\_GRADIENT & rare\_type\_waste\_rate & 0.0000 & 0.0000 & +0.0000 & 1.0000 & NO MEANINGFUL DIFFERENCE \\
+2.0X & M2 & S6\_NO\_RARITY & rare\_type\_waste\_rate & 0.0000 & 0.2170 & -0.2167 & $< 0.0001$ & IMPROVEMENT \\
+2.0X & M3 & S6\_EXACT\_MATCH\_ONLY & fulfillment\_within\_deadline & 0.533 & 0.535 & -0.002 & 0.6893 & NO MEANINGFUL DIFFERENCE \\
+2.0X & M3 & S6\_LOG\_GRADIENT & fulfillment\_within\_deadline & 0.533 & 0.534 & -0.002 & 0.6893 & NO MEANINGFUL DIFFERENCE \\
+2.0X & M3 & S6\_NO\_RARITY & fulfillment\_within\_deadline & 0.533 & 0.508 & +0.023 & $< 0.0001$ & IMPROVEMENT \\
+2.0X & M3 & S6\_EXACT\_MATCH\_ONLY & rare\_type\_waste\_rate & 0.0008 & 0.0013 & +0.0000 & 0.7500 & NO MEANINGFUL DIFFERENCE \\
+2.0X & M3 & S6\_LOG\_GRADIENT & rare\_type\_waste\_rate & 0.0008 & 0.0003 & +0.0000 & 0.7500 & NO MEANINGFUL DIFFERENCE \\
+2.0X & M3 & S6\_NO\_RARITY & rare\_type\_waste\_rate & 0.0008 & 0.2457 & -0.2412 & $< 0.0001$ & IMPROVEMENT \\
+\midrule
+\multicolumn{9}{l}{\textbf{Scarcity Multiplier 3.0X}} \\
+\midrule
+3.0X & M1 & S6\_EXACT\_MATCH\_ONLY & fulfillment\_within\_deadline & 0.510 & 0.507 & +0.002 & 0.9687 & NO MEANINGFUL DIFFERENCE \\
+3.0X & M1 & S6\_LOG\_GRADIENT & fulfillment\_within\_deadline & 0.510 & 0.511 & -0.002 & 0.9687 & NO MEANINGFUL DIFFERENCE \\
+3.0X & M1 & S6\_NO\_RARITY & fulfillment\_within\_deadline & 0.510 & 0.485 & +0.025 & $< 0.0001$ & IMPROVEMENT \\
+3.0X & M1 & S6\_EXACT\_MATCH\_ONLY & rare\_type\_waste\_rate & 0.0000 & 0.0000 & +0.0000 & 1.0000 & NO MEANINGFUL DIFFERENCE \\
+3.0X & M1 & S6\_LOG\_GRADIENT & rare\_type\_waste\_rate & 0.0000 & 0.0000 & +0.0000 & 1.0000 & NO MEANINGFUL DIFFERENCE \\
+3.0X & M1 & S6\_NO\_RARITY & rare\_type\_waste\_rate & 0.0000 & 0.1800 & -0.1802 & $< 0.0001$ & IMPROVEMENT \\
+3.0X & M2 & S6\_EXACT\_MATCH\_ONLY & fulfillment\_within\_deadline & 0.358 & 0.360 & -0.001 & 0.6742 & NO MEANINGFUL DIFFERENCE \\
+3.0X & M2 & S6\_LOG\_GRADIENT & fulfillment\_within\_deadline & 0.358 & 0.363 & -0.005 & 0.4196 & NO MEANINGFUL DIFFERENCE \\
+3.0X & M2 & S6\_NO\_RARITY & fulfillment\_within\_deadline & 0.358 & 0.296 & +0.064 & $< 0.0001$ & IMPROVEMENT \\
+3.0X & M2 & S6\_EXACT\_MATCH\_ONLY & rare\_type\_waste\_rate & 0.0000 & 0.0004 & +0.0000 & 1.0000 & NO MEANINGFUL DIFFERENCE \\
+3.0X & M2 & S6\_LOG\_GRADIENT & rare\_type\_waste\_rate & 0.0000 & 0.0004 & +0.0000 & 1.0000 & NO MEANINGFUL DIFFERENCE \\
+3.0X & M2 & S6\_NO\_RARITY & rare\_type\_waste\_rate & 0.0000 & 0.1744 & -0.1750 & $< 0.0001$ & IMPROVEMENT \\
+3.0X & M3 & S6\_EXACT\_MATCH\_ONLY & fulfillment\_within\_deadline & 0.533 & 0.535 & -0.001 & 0.6075 & NO MEANINGFUL DIFFERENCE \\
+3.0X & M3 & S6\_LOG\_GRADIENT & fulfillment\_within\_deadline & 0.533 & 0.536 & -0.003 & 0.6075 & NO MEANINGFUL DIFFERENCE \\
+3.0X & M3 & S6\_NO\_RARITY & fulfillment\_within\_deadline & 0.533 & 0.504 & +0.030 & $< 0.0001$ & IMPROVEMENT \\
+3.0X & M3 & S6\_EXACT\_MATCH\_ONLY & rare\_type\_waste\_rate & 0.0003 & 0.0005 & +0.0000 & 1.0000 & NO MEANINGFUL DIFFERENCE \\
+3.0X & M3 & S6\_LOG\_GRADIENT & rare\_type\_waste\_rate & 0.0003 & 0.0003 & +0.0000 & 1.0000 & NO MEANINGFUL DIFFERENCE \\
+3.0X & M3 & S6\_NO\_RARITY & rare\_type\_waste\_rate & 0.0003 & 0.1660 & -0.1647 & $< 0.0001$ & IMPROVEMENT \\
+\bottomrule
+\end{tabular}
+\end{table*}

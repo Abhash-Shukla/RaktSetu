@@ -121,4 +121,35 @@ class AuthServiceTest {
             .isInstanceOf(IllegalArgumentException.class)
             .hasMessageContaining("Username already in use");
     }
+
+    @Test
+    @DisplayName("SRS AUTH-5: Login attempts are rate limited per IP")
+    void loginRateLimitingEnforced() {
+        AuthService rateLimitedAuth = new AuthService(
+            userRepository,
+            donorProfileRepository,
+            passwordEncoder,
+            tokenProvider,
+            auditService,
+            2
+        );
+
+        UserEntity user = new UserEntity("staff_central", "staff@test.com", "hashed", Role.BANK_STAFF);
+        user.setId(1L);
+        when(userRepository.findByUsername("staff_central")).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches("password123", "hashed")).thenReturn(true);
+        when(tokenProvider.generateToken("staff_central", "BANK_STAFF")).thenReturn("jwt-token");
+
+        AuthRequest req = new AuthRequest("staff_central", "password123");
+        rateLimitedAuth.login(req, "10.0.0.99");
+        rateLimitedAuth.login(req, "10.0.0.99");
+
+        // 3rd attempt from same IP must fail with rate limit error
+        assertThatThrownBy(() -> rateLimitedAuth.login(req, "10.0.0.99"))
+            .isInstanceOf(IllegalStateException.class)
+            .hasMessageContaining("Rate limit exceeded");
+
+        // Different IP is unaffected
+        assertThat(rateLimitedAuth.login(req, "10.0.0.100").token()).isEqualTo("jwt-token");
+    }
 }

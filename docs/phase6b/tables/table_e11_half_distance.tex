@@ -1,0 +1,119 @@
+\begin{table*}[t]
+\centering
+\scriptsize
+\caption{Experiment E11: Proximity Half-Distance Sensitivity (\{5, 10, 20, 40\} km) vs.\ E1 Baselines S2 and S4 (Seeds 1--30)}
+\label{tab:e11_half_distance}
+\begin{tabular}{llllcccccl}
+\toprule
+Half-Dist & Model & Cand & Base & Metric & Cand Mean & Base Mean & HL Shift & Holm $p$ & Decision \\
+\midrule
+\multicolumn{10}{l}{\textbf{Proximity Half-Distance 5KM}} \\
+\midrule
+5KM & M1 & S6 & S2 & contacts\_per\_fulfilled\_request & 13.9 & 15.1 & -1.1 & $< 0.0001$ & IMPROVEMENT \\
+5KM & M1 & S6 & S4 & contacts\_per\_fulfilled\_request & 13.9 & 28.3 & -14.3 & $< 0.0001$ & IMPROVEMENT \\
+5KM & M1 & S7 & S2 & contacts\_per\_fulfilled\_request & 8.3 & 15.1 & -6.8 & $< 0.0001$ & IMPROVEMENT \\
+5KM & M1 & S7 & S4 & contacts\_per\_fulfilled\_request & 8.3 & 28.3 & -20.1 & $< 0.0001$ & IMPROVEMENT \\
+5KM & M1 & S6 & S2 & fulfillment\_within\_deadline & 0.514 & 0.484 & +0.027 & $< 0.0001$ & IMPROVEMENT \\
+5KM & M1 & S6 & S4 & fulfillment\_within\_deadline & 0.514 & 0.294 & +0.218 & $< 0.0001$ & IMPROVEMENT \\
+5KM & M1 & S7 & S2 & fulfillment\_within\_deadline & 0.692 & 0.484 & +0.207 & $< 0.0001$ & IMPROVEMENT \\
+5KM & M1 & S7 & S4 & fulfillment\_within\_deadline & 0.692 & 0.294 & +0.398 & $< 0.0001$ & IMPROVEMENT \\
+5KM & M2 & S6 & S2 & contacts\_per\_fulfilled\_request & 22.3 & 29.7 & -7.3 & $< 0.0001$ & IMPROVEMENT \\
+5KM & M2 & S6 & S4 & contacts\_per\_fulfilled\_request & 22.3 & 681.0 & -616.0 & $< 0.0001$ & IMPROVEMENT \\
+5KM & M2 & S7 & S2 & contacts\_per\_fulfilled\_request & 13.0 & 29.7 & -16.6 & $< 0.0001$ & IMPROVEMENT \\
+5KM & M2 & S7 & S4 & contacts\_per\_fulfilled\_request & 13.0 & 681.0 & -626.0 & $< 0.0001$ & IMPROVEMENT \\
+5KM & M2 & S6 & S2 & fulfillment\_within\_deadline & 0.358 & 0.283 & +0.074 & $< 0.0001$ & IMPROVEMENT \\
+5KM & M2 & S6 & S4 & fulfillment\_within\_deadline & 0.358 & 0.016 & +0.341 & $< 0.0001$ & IMPROVEMENT \\
+5KM & M2 & S7 & S2 & fulfillment\_within\_deadline & 0.531 & 0.283 & +0.248 & $< 0.0001$ & IMPROVEMENT \\
+5KM & M2 & S7 & S4 & fulfillment\_within\_deadline & 0.531 & 0.016 & +0.513 & $< 0.0001$ & IMPROVEMENT \\
+5KM & M3 & S6 & S2 & contacts\_per\_fulfilled\_request & 13.6 & 14.8 & -1.2 & $< 0.0001$ & IMPROVEMENT \\
+5KM & M3 & S6 & S4 & contacts\_per\_fulfilled\_request & 13.6 & 7.7 & +5.8 & $< 0.0001$ & DEGRADATION \\
+5KM & M3 & S7 & S2 & contacts\_per\_fulfilled\_request & 8.2 & 14.8 & -6.6 & $< 0.0001$ & IMPROVEMENT \\
+5KM & M3 & S7 & S4 & contacts\_per\_fulfilled\_request & 8.2 & 7.7 & +0.4 & $< 0.0001$ & DEGRADATION \\
+5KM & M3 & S6 & S2 & fulfillment\_within\_deadline & 0.522 & 0.493 & +0.028 & $< 0.0001$ & IMPROVEMENT \\
+5KM & M3 & S6 & S4 & fulfillment\_within\_deadline & 0.522 & 0.748 & -0.226 & $< 0.0001$ & DEGRADATION \\
+5KM & M3 & S7 & S2 & fulfillment\_within\_deadline & 0.701 & 0.493 & +0.210 & $< 0.0001$ & IMPROVEMENT \\
+5KM & M3 & S7 & S4 & fulfillment\_within\_deadline & 0.701 & 0.748 & -0.047 & $< 0.0001$ & DEGRADATION \\
+\midrule
+\multicolumn{10}{l}{\textbf{Proximity Half-Distance 10KM}} \\
+\midrule
+10KM & M1 & S6 & S2 & contacts\_per\_fulfilled\_request & 13.9 & 15.1 & -1.3 & $< 0.0001$ & IMPROVEMENT \\
+10KM & M1 & S6 & S4 & contacts\_per\_fulfilled\_request & 13.9 & 28.3 & -14.5 & $< 0.0001$ & IMPROVEMENT \\
+10KM & M1 & S7 & S2 & contacts\_per\_fulfilled\_request & 8.2 & 15.1 & -6.9 & $< 0.0001$ & IMPROVEMENT \\
+10KM & M1 & S7 & S4 & contacts\_per\_fulfilled\_request & 8.2 & 28.3 & -20.0 & $< 0.0001$ & IMPROVEMENT \\
+10KM & M1 & S6 & S2 & fulfillment\_within\_deadline & 0.514 & 0.484 & +0.029 & $< 0.0001$ & IMPROVEMENT \\
+10KM & M1 & S6 & S4 & fulfillment\_within\_deadline & 0.514 & 0.294 & +0.223 & $< 0.0001$ & IMPROVEMENT \\
+10KM & M1 & S7 & S2 & fulfillment\_within\_deadline & 0.694 & 0.484 & +0.209 & $< 0.0001$ & IMPROVEMENT \\
+10KM & M1 & S7 & S4 & fulfillment\_within\_deadline & 0.694 & 0.294 & +0.402 & $< 0.0001$ & IMPROVEMENT \\
+10KM & M2 & S6 & S2 & contacts\_per\_fulfilled\_request & 22.2 & 29.7 & -7.4 & $< 0.0001$ & IMPROVEMENT \\
+10KM & M2 & S6 & S4 & contacts\_per\_fulfilled\_request & 22.2 & 681.0 & -616.5 & $< 0.0001$ & IMPROVEMENT \\
+10KM & M2 & S7 & S2 & contacts\_per\_fulfilled\_request & 13.0 & 29.7 & -16.7 & $< 0.0001$ & IMPROVEMENT \\
+10KM & M2 & S7 & S4 & contacts\_per\_fulfilled\_request & 13.0 & 681.0 & -625.9 & $< 0.0001$ & IMPROVEMENT \\
+10KM & M2 & S6 & S2 & fulfillment\_within\_deadline & 0.358 & 0.283 & +0.075 & $< 0.0001$ & IMPROVEMENT \\
+10KM & M2 & S6 & S4 & fulfillment\_within\_deadline & 0.358 & 0.016 & +0.342 & $< 0.0001$ & IMPROVEMENT \\
+10KM & M2 & S7 & S2 & fulfillment\_within\_deadline & 0.534 & 0.283 & +0.251 & $< 0.0001$ & IMPROVEMENT \\
+10KM & M2 & S7 & S4 & fulfillment\_within\_deadline & 0.534 & 0.016 & +0.517 & $< 0.0001$ & IMPROVEMENT \\
+10KM & M3 & S6 & S2 & contacts\_per\_fulfilled\_request & 13.4 & 14.8 & -1.5 & $< 0.0001$ & IMPROVEMENT \\
+10KM & M3 & S6 & S4 & contacts\_per\_fulfilled\_request & 13.4 & 7.7 & +5.5 & $< 0.0001$ & DEGRADATION \\
+10KM & M3 & S7 & S2 & contacts\_per\_fulfilled\_request & 8.1 & 14.8 & -6.7 & $< 0.0001$ & IMPROVEMENT \\
+10KM & M3 & S7 & S4 & contacts\_per\_fulfilled\_request & 8.1 & 7.7 & +0.3 & 0.0007 & DEGRADATION \\
+10KM & M3 & S6 & S2 & fulfillment\_within\_deadline & 0.528 & 0.493 & +0.036 & $< 0.0001$ & IMPROVEMENT \\
+10KM & M3 & S6 & S4 & fulfillment\_within\_deadline & 0.528 & 0.748 & -0.217 & $< 0.0001$ & DEGRADATION \\
+10KM & M3 & S7 & S2 & fulfillment\_within\_deadline & 0.707 & 0.493 & +0.214 & $< 0.0001$ & IMPROVEMENT \\
+10KM & M3 & S7 & S4 & fulfillment\_within\_deadline & 0.707 & 0.748 & -0.041 & $< 0.0001$ & DEGRADATION \\
+\midrule
+\multicolumn{10}{l}{\textbf{Proximity Half-Distance 20KM}} \\
+\midrule
+20KM & M1 & S6 & S2 & contacts\_per\_fulfilled\_request & 13.8 & 15.1 & -1.3 & $< 0.0001$ & IMPROVEMENT \\
+20KM & M1 & S6 & S4 & contacts\_per\_fulfilled\_request & 13.8 & 28.3 & -14.4 & $< 0.0001$ & IMPROVEMENT \\
+20KM & M1 & S7 & S2 & contacts\_per\_fulfilled\_request & 8.2 & 15.1 & -6.9 & $< 0.0001$ & IMPROVEMENT \\
+20KM & M1 & S7 & S4 & contacts\_per\_fulfilled\_request & 8.2 & 28.3 & -20.1 & $< 0.0001$ & IMPROVEMENT \\
+20KM & M1 & S6 & S2 & fulfillment\_within\_deadline & 0.514 & 0.484 & +0.030 & $< 0.0001$ & IMPROVEMENT \\
+20KM & M1 & S6 & S4 & fulfillment\_within\_deadline & 0.514 & 0.294 & +0.219 & $< 0.0001$ & IMPROVEMENT \\
+20KM & M1 & S7 & S2 & fulfillment\_within\_deadline & 0.702 & 0.484 & +0.218 & $< 0.0001$ & IMPROVEMENT \\
+20KM & M1 & S7 & S4 & fulfillment\_within\_deadline & 0.702 & 0.294 & +0.407 & $< 0.0001$ & IMPROVEMENT \\
+20KM & M2 & S6 & S2 & contacts\_per\_fulfilled\_request & 22.5 & 29.7 & -7.1 & $< 0.0001$ & IMPROVEMENT \\
+20KM & M2 & S6 & S4 & contacts\_per\_fulfilled\_request & 22.5 & 681.0 & -616.1 & $< 0.0001$ & IMPROVEMENT \\
+20KM & M2 & S7 & S2 & contacts\_per\_fulfilled\_request & 13.8 & 29.7 & -15.8 & $< 0.0001$ & IMPROVEMENT \\
+20KM & M2 & S7 & S4 & contacts\_per\_fulfilled\_request & 13.8 & 681.0 & -625.0 & $< 0.0001$ & IMPROVEMENT \\
+20KM & M2 & S6 & S2 & fulfillment\_within\_deadline & 0.355 & 0.283 & +0.072 & $< 0.0001$ & IMPROVEMENT \\
+20KM & M2 & S6 & S4 & fulfillment\_within\_deadline & 0.355 & 0.016 & +0.339 & $< 0.0001$ & IMPROVEMENT \\
+20KM & M2 & S7 & S2 & fulfillment\_within\_deadline & 0.511 & 0.283 & +0.231 & $< 0.0001$ & IMPROVEMENT \\
+20KM & M2 & S7 & S4 & fulfillment\_within\_deadline & 0.511 & 0.016 & +0.496 & $< 0.0001$ & IMPROVEMENT \\
+20KM & M3 & S6 & S2 & contacts\_per\_fulfilled\_request & 13.3 & 14.8 & -1.5 & $< 0.0001$ & IMPROVEMENT \\
+20KM & M3 & S6 & S4 & contacts\_per\_fulfilled\_request & 13.3 & 7.7 & +5.5 & $< 0.0001$ & DEGRADATION \\
+20KM & M3 & S7 & S2 & contacts\_per\_fulfilled\_request & 7.6 & 14.8 & -7.2 & $< 0.0001$ & IMPROVEMENT \\
+20KM & M3 & S7 & S4 & contacts\_per\_fulfilled\_request & 7.6 & 7.7 & -0.1 & 0.0999 & NO MEANINGFUL DIFFERENCE \\
+20KM & M3 & S6 & S2 & fulfillment\_within\_deadline & 0.530 & 0.493 & +0.037 & $< 0.0001$ & IMPROVEMENT \\
+20KM & M3 & S6 & S4 & fulfillment\_within\_deadline & 0.530 & 0.748 & -0.216 & $< 0.0001$ & DEGRADATION \\
+20KM & M3 & S7 & S2 & fulfillment\_within\_deadline & 0.730 & 0.493 & +0.237 & $< 0.0001$ & IMPROVEMENT \\
+20KM & M3 & S7 & S4 & fulfillment\_within\_deadline & 0.730 & 0.748 & -0.019 & 0.0002 & DEGRADATION \\
+\midrule
+\multicolumn{10}{l}{\textbf{Proximity Half-Distance 40KM}} \\
+\midrule
+40KM & M1 & S6 & S2 & contacts\_per\_fulfilled\_request & 13.9 & 15.1 & -1.2 & $< 0.0001$ & IMPROVEMENT \\
+40KM & M1 & S6 & S4 & contacts\_per\_fulfilled\_request & 13.9 & 28.3 & -14.4 & $< 0.0001$ & IMPROVEMENT \\
+40KM & M1 & S7 & S2 & contacts\_per\_fulfilled\_request & 8.8 & 15.1 & -6.4 & $< 0.0001$ & IMPROVEMENT \\
+40KM & M1 & S7 & S4 & contacts\_per\_fulfilled\_request & 8.8 & 28.3 & -19.5 & $< 0.0001$ & IMPROVEMENT \\
+40KM & M1 & S6 & S2 & fulfillment\_within\_deadline & 0.513 & 0.484 & +0.027 & $< 0.0001$ & IMPROVEMENT \\
+40KM & M1 & S6 & S4 & fulfillment\_within\_deadline & 0.513 & 0.294 & +0.217 & $< 0.0001$ & IMPROVEMENT \\
+40KM & M1 & S7 & S2 & fulfillment\_within\_deadline & 0.678 & 0.484 & +0.193 & $< 0.0001$ & IMPROVEMENT \\
+40KM & M1 & S7 & S4 & fulfillment\_within\_deadline & 0.678 & 0.294 & +0.384 & $< 0.0001$ & IMPROVEMENT \\
+40KM & M2 & S6 & S2 & contacts\_per\_fulfilled\_request & 22.5 & 29.7 & -7.1 & $< 0.0001$ & IMPROVEMENT \\
+40KM & M2 & S6 & S4 & contacts\_per\_fulfilled\_request & 22.5 & 681.0 & -615.2 & $< 0.0001$ & IMPROVEMENT \\
+40KM & M2 & S7 & S2 & contacts\_per\_fulfilled\_request & 18.8 & 29.7 & -10.9 & $< 0.0001$ & IMPROVEMENT \\
+40KM & M2 & S7 & S4 & contacts\_per\_fulfilled\_request & 18.8 & 681.0 & -620.5 & $< 0.0001$ & IMPROVEMENT \\
+40KM & M2 & S6 & S2 & fulfillment\_within\_deadline & 0.355 & 0.283 & +0.071 & $< 0.0001$ & IMPROVEMENT \\
+40KM & M2 & S6 & S4 & fulfillment\_within\_deadline & 0.355 & 0.016 & +0.338 & $< 0.0001$ & IMPROVEMENT \\
+40KM & M2 & S7 & S2 & fulfillment\_within\_deadline & 0.411 & 0.283 & +0.128 & $< 0.0001$ & IMPROVEMENT \\
+40KM & M2 & S7 & S4 & fulfillment\_within\_deadline & 0.411 & 0.016 & +0.394 & $< 0.0001$ & IMPROVEMENT \\
+40KM & M3 & S6 & S2 & contacts\_per\_fulfilled\_request & 13.3 & 14.8 & -1.5 & $< 0.0001$ & IMPROVEMENT \\
+40KM & M3 & S6 & S4 & contacts\_per\_fulfilled\_request & 13.3 & 7.7 & +5.5 & $< 0.0001$ & DEGRADATION \\
+40KM & M3 & S7 & S2 & contacts\_per\_fulfilled\_request & 7.4 & 14.8 & -7.5 & $< 0.0001$ & IMPROVEMENT \\
+40KM & M3 & S7 & S4 & contacts\_per\_fulfilled\_request & 7.4 & 7.7 & -0.4 & $< 0.0001$ & IMPROVEMENT \\
+40KM & M3 & S6 & S2 & fulfillment\_within\_deadline & 0.530 & 0.493 & +0.037 & $< 0.0001$ & IMPROVEMENT \\
+40KM & M3 & S6 & S4 & fulfillment\_within\_deadline & 0.530 & 0.748 & -0.219 & $< 0.0001$ & DEGRADATION \\
+40KM & M3 & S7 & S2 & fulfillment\_within\_deadline & 0.749 & 0.493 & +0.256 & $< 0.0001$ & IMPROVEMENT \\
+40KM & M3 & S7 & S4 & fulfillment\_within\_deadline & 0.749 & 0.748 & +0.001 & 0.8210 & NO MEANINGFUL DIFFERENCE \\
+\bottomrule
+\end{tabular}
+\end{table*}

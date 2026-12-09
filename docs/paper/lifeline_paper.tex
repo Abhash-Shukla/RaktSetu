@@ -1,0 +1,74 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{url}
+\begin{document}
+\title{LifeLine (RaktSetu): An Explainable, Two-Tier Blood Donor Discovery and Ranking Engine}
+\author{\IEEEauthorblockN{LifeLine / RaktSetu Project Team}\IEEEauthorblockA{Synthetic Pre-Registered Evaluation --- Branch dev\_abhash, Protocol v1.1}}
+\maketitle
+
+\begin{abstract}
+Emergency blood procurement frequently relies on manual outreach without transparent prioritization or inventory coordination. We present LifeLine (RaktSetu), an explainable two-tier blood donor routing and ranking platform built on pure Java domain logic, hard 8$\times$8 ABO/Rh and sex-specific statutory cooldown filters (90 days men, 120 days women), Tier-0 blood-bank stock screening, and deterministic per-factor score explanations. Across 30 reporting seeds and three behavioral response models (M1--M3), Tier-0 stock integration resolves 93.8\% of requests at 100\% inventory availability (3,987 avoided contacts per 30 days under M1), soft rarity weighting eliminates rare-type waste from 48.1\% to 0.30\% (M1 1.0X), and additivity holds to $1.11e-16$ across 105,393,280 evaluations. To close pre-registered Protocol Addendum 1 validity gaps, we report unfavorable and mixed results candidly: a request-conditional logistic ranker (S5B, Val AUC 0.7992--0.8053) outperforms locked engine S6 across M1--M3 (M1 fulfillment 0.706 vs.\ 0.514), matched-budget sequential fallback saves contacts at the cost of higher median latency (157.7 vs.\ 19.0 min at $B=10$), and least-recently-contacted tie-breaking widens donor participation (0.095 to 0.183). LifeLine routes and ranks candidates only; final clinical eligibility and cross-matching belong strictly to qualified blood-bank staff.
+\end{abstract}
+
+\section{Introduction and Clinical Caveat}
+Ad-hoc emergency blood appeals via messaging groups fail to screen biological eligibility, protect scarce phenotypes (such as O- and AB-), check existing bank stock before mobilizing donors, or explain why a candidate was contacted. LifeLine addresses these operational gaps via strict module isolation (\texttt{lifeline-core}, \texttt{lifeline-api}, \texttt{lifeline-sim}, \texttt{lifeline-eval}, and \texttt{lifeline-arch-tests}) and a two-tier workflow evaluated strictly on synthetic data.
+\emph{Clinical Disclaimer:} LifeLine is a routing and ranking decision-support tool only; it does not diagnose medical eligibility, perform serological cross-matching, or replace qualified blood-bank medical personnel.
+
+\section{System Architecture and Matching Engine}
+Tier 0 screens registered bank inventory within 25 km using ABO/Rh compatibility before contacting donors. Remaining demand enters Tier 1: hard filtering removes ABO/Rh-incompatible donors, paused/unavailable donors, and donors inside the NBTC whole-blood cooldown window (90 days for men, 120 days for women, using sex strictly to select the cooldown interval). Eligible candidates are ranked greedily via top-$N$ selection using urgency-indexed weights (CRITICAL 0.85/0.15, URGENT 0.65/0.35, ROUTINE 0.40/0.60 over proximity and soft rarity) or the optional S7 extension enabling history-based responsiveness. Under SRS MATCH-4 (updated in Phase 6b), ties break deterministically by donor ID (default) or least-recently-contacted timestamp followed by donor ID.
+
+\section{Experimental Protocol and Extensions (E1--E12, CAL, S5B, E5B, E3B)}
+Experiments span reporting seeds 1--30 (kept strictly separate from tuning seeds 1000+) across three response models: M1 (logistic baseline), M2 (M1 plus 30-day contact fatigue and time-of-day dynamics), and M3 (mis-specified stress test with near-zero distance sensitivity and hidden zone affinities). Population marginals follow Patidar and Dhiman (2021)~\cite{patidar2021}; the intention-behaviour gap and donor sex split follow Ou-Yang et al.\ (2020)~\cite{ouyang2020}, Wu et al.\ (2022)~\cite{wu2022}, and Indian transfusion studies~\cite{agnihotri2010,kakkar2008}.
+Wilcoxon signed-rank tests with Holm correction are applied within each pre-registered family; improvements require Holm $p < 0.05$ and non-negligible Cliff's $\delta$.
+
+\input{../phase6b/tables/table_claims_revised.tex}
+
+\section{Phase 6 Results: Core Claims (E1--E8)}
+In Experiment E1 (Table~\ref{tab:e1_main_results}), S6 outperforms FCFS S0 (0.514 vs.\ 0.101), nearest-donor S2 (0.514 vs.\ 0.484), history-only S4 (0.514 vs.\ 0.294), and donor-summary S5A (0.514 vs.\ 0.479) on M1 fulfillment, with unanimous gains on M2. Conversely, under M3 distance decoupling, S6 degrades relative to S4 (0.528 vs.\ 0.748) and S5A (0.528 vs.\ 0.690). Ablation E2 (Table~\ref{tab:e2_ablation}) shows removing proximity drops M1 fulfillment from 51.4\% to 11.0\% (raising contacts from 13.9 to 84.4), whereas adding S7 responsiveness raises M1 fulfillment to 69.4\%. Scarcity sweep E3 (Table~\ref{tab:e3_scarcity}) cuts rare-type waste from 48.1\% to 0.30\% at 1.0X and from 18.0\% to 0.00\% at 3.0X. At 100\% local stock in E4 (Table~\ref{tab:e4_inventory}), Tier 0 resolves 93.8\% of requests and avoids 3,987.0 donor notifications under M1 (4,462.1 M2; 3,944.3 M3). Weight perturbation sensitivity E6 (Table~\ref{tab:e6_sensitivity}) exhibits 160/162 comparisons with no meaningful difference. Faithfulness E7 (Table~\ref{tab:e7_faithfulness}) verifies max additivity error $1.11e-16$, 100.0\% counterfactual flip rate, and 7/7 reason codes, while E8 (Table~\ref{tab:e8_scalability}) sustains $p_{95}$ latencies of 2.47--1137.04 ms up to 50,000 donors.
+
+\input{../phase6/tables/table_e1_main.tex}
+\input{../phase6/tables/table_e2_ablation.tex}
+\input{../phase6/tables/table_e3_scarcity.tex}
+\input{../phase6/tables/table_e4_inventory.tex}
+\input{../phase6/tables/table_e6_sensitivity.tex}
+\input{../phase6/tables/table_e7_faithfulness.tex}
+\input{../phase6/tables/table_e8_scalability.tex}
+
+\section{Phase 6b Addendum Results: Validating Prior Gaps}
+\subsection{Request-Conditional Learned Ranker (S5B) and Calibration (CAL)} Because S5A trained on donor-level averages, S5B trains L2 logistic regression chronologically (80/20 split) on 200,000 request-conditional events using observable features only, achieving mean validation AUCs of 0.7992 (M1, log loss 0.1443), 0.7966 (M2, 0.1276), and 0.8053 (M3, 0.3217). In Table~\ref{tab:s5b_comparison}, S5B outperforms locked S6 across all three models (M1: 0.706 vs.\ 0.514; M2: 0.488 vs.\ 0.358; M3: 0.743 vs.\ 0.528) and outperforms responsiveness-enabled S7 on M1 (0.706 vs.\ 0.694) and M3 (0.743 vs.\ 0.707); S7 leads S5B only under dynamic M2 fatigue (0.534 vs.\ 0.488). Un-tuned oracle top-1 calibration lifts in Table~\ref{tab:cal_lift} are 2.341x--2.380x for S4 and 2.436x--6.901x for S5B across M1--M3, exceeding Wu et al.'s 1.25x--2.00x reference band.
+\subsection{Matched-Budget Fallback (E5B) and Distance Mismatch (E11)} While E5 varied attempt budget jointly with fallback (raising M1 fulfillment from 5.5\% at $B=1$ to 51.4\% at $B=10$ and 64.6\% at $B=20$), matched-budget E5B (Table~\ref{tab:e5b_parallel}) isolates sequential adaptation from simultaneous top-$B$ outreach. Sequential fallback reduces contacts across all cells (M1 $B=10$: 13.9 vs.\ 18.7) and matches parallel fulfillment at $B=5$ (0.290 vs.\ 0.292 M1, $p = 0.5372$), but increases median time-to-fulfill (84.5 vs.\ 20.9 min at $B=5$; 157.7 vs.\ 19.0 min at $B=10$) and trails parallel $B=10$ fulfillment under M1 (0.514 vs.\ 0.534) and M3 (0.528 vs.\ 0.550). In E11 (Table~\ref{tab:e11_half_distance}), the 10 km baseline reproduces E1 exactly (\texttt{reproduced\_e1\_at\_10km=true}). Across all 96 primary half-distance comparisons, 81 show improvement, 2 tie, and 13 degrade (all degradations occur against S4 under M3, where flattening S7 proximity at 40 km closes the gap: fulfillment 0.749 vs.\ 0.748, $p = 0.8210$; contacts 7.4 vs.\ 7.7; under M2, S7 still beats S2 at 40 km, 0.411 vs.\ 0.283).
+\subsection{Tie-Break Fairness (E12) and Rarity Variants (E3B)} Switching same-score tie-breaking from donor ID to least-recently-contacted (Table~\ref{tab:e12_tiebreak}) raises M1 contacted-donor share from 0.095 to 0.183, cuts M1 max donor load from 11.1 to 6.1, and lifts deadline fulfillment across all models (M1: 0.514 to 0.551; M2: 0.358 to 0.449). In E3B (Table~\ref{tab:e3b_rarity_variants}), across 72 primary waste and fulfillment comparisons across 1.0X--3.0X scarcity, S6 achieves 24 improvements (exclusively vs.\ S6\_NO\_RARITY) and 48 ties (vs.\ S6\_EXACT\_MATCH\_ONLY and S6\_LOG\_GRADIENT).
+
+\input{../phase6b/tables/table_cal_lift.tex}
+\input{../phase6b/tables/table_s5b_comparison.tex}
+\input{../phase6b/tables/table_e5b_parallel.tex}
+\input{../phase6b/tables/table_e11_half_distance.tex}
+\input{../phase6b/tables/table_e12_tiebreak.tex}
+\input{../phase6b/tables/table_e3b_rarity_variants.tex}
+
+\begin{figure*}[t]\centering\includegraphics[width=0.48\textwidth]{../phase6b/figures/figure_cal_s5b_lift.pdf}\hfill\includegraphics[width=0.48\textwidth]{../phase6b/figures/figure_s5b_vs_lifeline.pdf}\caption{CAL calibration lifts and S5B request-conditional learned ranker performance across M1--M3.}\end{figure*}
+\begin{figure*}[t]\centering\includegraphics[width=0.48\textwidth]{../phase6b/figures/figure_e5b_sequential_vs_parallel.pdf}\hfill\includegraphics[width=0.48\textwidth]{../phase6b/figures/figure_e11_half_distance_sweep.pdf}\caption{E5B sequential vs.\ parallel median latency trade-off and E11 proximity half-distance sensitivity under M3.}\end{figure*}
+\begin{figure*}[t]\centering\includegraphics[width=0.48\textwidth]{../phase6b/figures/figure_e12_tiebreak_fairness.pdf}\hfill\includegraphics[width=0.48\textwidth]{../phase6b/figures/figure_e3b_rarity_variants.pdf}\caption{E12 least-recently-contacted fairness lift and E3B rarity-variant waste equivalence across scarcity multipliers.}\end{figure*}
+
+\section{Limitations, Resolved Gaps, and Threats to Validity}
+Phase 6b closes six empirical gaps previously left open: request-conditional supervised learning (S5B), un-tuned calibration lift reporting (CAL), matched-budget fallback control (E5B), engine/simulator distance mismatch (E11), zone-tie donor concentration (E12), and alternative rarity penalties (E3B). The following limitations and unfavorable empirical bounds remain explicitly open:
+\begin{itemize}
+\item \textbf{Synthetic Simulation Domain:} Donor demographics, arrival rates, and response functions are synthetic assumptions informed by literature marginals; ABO and Rh frequencies assume marginal independence.
+\item \textbf{Supervised Ranker \& Stress-Model Losses:} Locked S6 trails request-conditional S5B on fulfillment across M1--M3 and trails empirical response tracking S4 when true distance sensitivity vanishes (M3).
+\item \textbf{Sequential Fallback Latency Trade-off:} Matched-budget sequential fallback trades parallel speed ($18.5$--$20.9$ min median vs.\ $84.5$--$171.2$ min sequential) for lower contact expenditure.
+\item \textbf{Unresolved Verification Dependencies:} Experiment E9 NLP evaluation remains \texttt{TODO(human)} ($< 200$ human-collected messages), and live PostgreSQL integration verification (\texttt{PostgreSqlTestcontainersIntegrationTest}) is \texttt{BLOCKED} on hosts without an active Docker daemon.
+\end{itemize}
+
+\section{Conclusion}
+LifeLine combines deterministic Tier-0 inventory routing, hard statutory exclusions, soft rarity preservation, configurable fair tie-breaking, and machine-precision additive explanations in a modular Spring Boot / React platform. Incorporating Phase 6b experiments yields an empirically calibrated characterization of where interpretable multi-factor heuristics win (Tier-0 contact avoidance, rarity waste elimination, contact economy, and fatigue resilience under S7) and where supervised request-conditional ranking or parallel outreach outperforms them.
+
+\begin{thebibliography}{9}
+\bibitem{patidar2021} G.~K. Patidar and Y.~Dhiman, ``Distribution of ABO and Rh (D) blood groups in India: A systematic review,'' \emph{ISBT Science Series}, vol.~16, no.~1, pp.~37--48, 2021, doi:10.1111/voxs.12576.
+\bibitem{ouyang2020} J.~Ou-Yang, C.-H. Bei, H.-Q. Liang, B.~He, J.-Y. Chen, and Y.-S. Fu, ``Factors associated with re-donation among inactive blood donors,'' \emph{BMC Public Health}, vol.~20, p.~475, 2020.
+\bibitem{wu2022} H.-y. Wu et al., \emph{Scientific Reports}, vol.~12, art.~19165, 2022.
+\bibitem{kakkar2008} N.~Kakkar, R.~Kaur, and J.~Dhanoa, \emph{Indian Journal of Hematology and Blood Transfusion}, 2008.
+\bibitem{agnihotri2010} A.~Agnihotri, \emph{Asian Journal of Transfusion Science}, 2010.
+\end{thebibliography}
+\end{document}

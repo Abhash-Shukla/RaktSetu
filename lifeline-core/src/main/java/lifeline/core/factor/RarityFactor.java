@@ -32,8 +32,18 @@ public final class RarityFactor implements ScoreFactor {
             return FactorContribution.of(NAME, 0.0, weight, REASON_EXACT_MATCH);
         }
 
-        // Non-exact compatible match: apply rarity penalty proportional to donor group scarcity
-        double rarityScore = ctx.populationFrequencies().rarityScoreOf(d.bloodGroup());
+        // Non-exact compatible match: apply rarity penalty according to configured RarityMode
+        double rarityScore = switch (ctx.rarityMode()) {
+            case LINEAR_COMPLEMENT -> ctx.populationFrequencies().rarityScoreOf(d.bloodGroup());
+            case EXACT_MATCH_ONLY -> 1.0;
+            case LOG_GRADIENT -> {
+                double f = Math.max(1e-9, ctx.populationFrequencies().frequencyOf(d.bloodGroup()));
+                double fMin = Math.max(1e-9, ctx.populationFrequencies().minPositiveFrequency());
+                double denom = Math.log(1.0 / fMin);
+                double scaled = denom > 0.0 ? Math.log(1.0 / f) / denom : 1.0;
+                yield Math.max(0.0, Math.min(1.0, scaled));
+            }
+        };
         double rawValue = -rarityScore;
 
         return FactorContribution.of(NAME, rawValue, weight, REASON_RARE_TYPE_CONSERVED);
